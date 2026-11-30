@@ -35,13 +35,9 @@ urlpatterns = [
     path('perfil/', perfil_view, name='perfil'),
     path('admin/', admin.site.urls),
     path('usuarios/', include('usuarios.urls')),
-<<<<<<< HEAD
     path('inventario/', include('inventario.urls')),
-=======
     path('acopio/', include('acopio.urls')),
     path('calidad/', include('calidad.urls')),
     path('produccion/', include('produccion.urls')),
-    path('inventario/', include('inventario.urls')),
     path('catalogo/', include('catalogo.urls')),
->>>>>>> origin/main
 ]+ static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
