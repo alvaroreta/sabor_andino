@@ -32,10 +32,11 @@ class ControlMateriaPrimaForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields['id_detalle_acopio'].empty_label = "Seleccione una opción"
+        # Se precarga la materia prima para evitar consultas extra al mostrar el nombre
         self.fields['id_detalle_acopio'].queryset = DetalleAcopio.objects.filter(
             is_active=True,
             id_materia_prima__estado_calidad='PENDIENTE',
-        )
+        ).select_related('id_materia_prima', 'id_comprobante_acopio')
         self.fields['resultado'].choices = [
             ('APROBADO', 'Aprobado'),
             ('RECHAZADO', 'Rechazado'),

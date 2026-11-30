@@ -87,4 +87,8 @@ class DetalleAcopio(models.Model):
     precio_unitario = models.DecimalField('Precio unitario', max_digits=10, decimal_places=2)
 
     def __str__(self):
-        return f"Detalle #{self.id_detalle_acopio} - Comprobante ACO-{self.id_comprobante_acopio.id_comprobante_acopio:05d}"
+        # Se muestra el nombre de la materia prima para que sea legible en los selects
+        return (
+            f"{self.id_materia_prima.nombre} "
+            f"(ACO-{self.id_comprobante_acopio.id_comprobante_acopio:05d})"
+        )
