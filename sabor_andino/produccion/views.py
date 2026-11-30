@@ -1,11 +1,11 @@
+from django.contrib import messages
+from django.core.exceptions import ValidationError
 from django.shortcuts import render, redirect, get_object_or_404
+from django.views.decorators.http import require_POST
 from .models import Lote, ConsumoInsumoLote
-from .forms import ProduccionForm, ConsumoInsumoLoteForm
-
 from usuarios.decorators import roles_requeridos
-from .models import Lote, ConsumoInsumoLote
 from .forms import ProduccionForm, ConsumoInsumoLoteForm
-
+from . import services
 @roles_requeridos('JEFA_PLANTA', 'SOCIO_GERENTE')
 def crear_lote(request):
     if request.method == 'POST':
@@ -24,19 +24,40 @@ def lista_lotes(request):
 
 @roles_requeridos('JEFA_PLANTA', 'SOCIO_GERENTE')
 def detalle_lote(request, id_lote):
-    lote=get_object_or_404(Lote, pk=id_lote, is_active=True)
+    lote = get_object_or_404(Lote, pk=id_lote, is_active=True)
 
     if request.method == 'POST':
-        form = ConsumoInsumoLoteForm(request.POST)
+        form = ConsumoInsumoLoteForm(request.POST, lote=lote)
         if form.is_valid():
-            consumo = form.save(commit=False)
-            consumo.id_lote = lote
-            consumo.save()
-            return redirect('produccion:detalle_lote', id_lote=lote.pk)
+            try:
+                services.registrar_consumo(
+                    lote.pk,
+                    form.cleaned_data['id_materia_prima'].pk,
+                    form.cleaned_data['cantidad_utilizada_kg'],
+                )
+            except ValidationError as e:
+                form.add_error(None, e)
+            else:
+                messages.success(request, 'Insumo agregado y stock actualizado.')
+                return redirect('produccion:detalle_lote', id_lote=lote.pk)
     else:
-        form = ConsumoInsumoLoteForm()
-    consumos = lote.consumoinsumolote_set.select_related('id_materia_prima')
-    return render(request, 'Produccion/detalle_lote.html',
-    {'lote': lote,
-    'form': form, 
-    'consumos': consumos})
+        form = ConsumoInsumoLoteForm(lote=lote)
+
+    consumos = (ConsumoInsumoLote.objects
+                .filter(id_lote=lote, is_active=True)
+                .select_related('id_materia_prima'))
+    return render(request, 'Produccion/detalle_lote.html', {
+        'lote': lote, 'consumos': consumos, 'form': form})
+
+
+@require_POST
+def eliminar_consumo(request, id_consumo):
+    consumo = get_object_or_404(ConsumoInsumoLote, pk=id_consumo, is_active=True)
+    lote_id = consumo.id_lote_id
+    try:
+        services.anular_consumo(consumo.pk)
+        messages.success(request, 'Insumo quitado y stock devuelto.')
+    except ValidationError as e:
+        messages.error(request, e.messages[0])
+    return redirect('produccion:detalle_lote', id_lote=lote_id)
+

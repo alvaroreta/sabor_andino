@@ -28,6 +28,7 @@
                     <td>{{ lote.fecha_elaboracion|date:"d/m/Y" }}</td>
                     <td>{{ lote.hora_elaboracion|time:"H:i" }}</td>
                     <td>{{ lote.cantidad_producto }}</td>
+                    <td>{% if lote.Estado == 'PENDIENTE' %}Pendiente{% elif lote.Estado == 'EN_PROCESO' %}En proceso{% elif lote.Estado == 'LIBERADO' %}Liberado{% endif %}</td>
                     <td>
                         <a href="{% url 'produccion:detalle_lote' lote.id_lote %}" class="btn-tabla">Ver detalles</a>
                     </td>
