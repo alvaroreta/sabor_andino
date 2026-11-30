@@ -5,19 +5,44 @@
 {% block content %}
     <a href="{% url 'produccion:lista_lotes' %}" class="enlace-volver">← Volver a lotes</a>
 
-    <h1>Lote #{{ lote.id_lote }} - {{ lote.id_producto }}</h1>
+    <h1>Lote #{{ lote.id_lote }}{% if lote.id_producto %} - {{ lote.id_producto }}{% else %} - Sin producto terminado{% endif %}</h1>
     <p>
         Fecha: {{ lote.fecha_elaboracion|date:"d/m/Y" }} {{ lote.hora_elaboracion|time:"H:i" }} |
         Cantidad: {{ lote.cantidad_producto }}
     </p>
     <p>
-        Estado de calidad: <strong>{{ lote.get_estado_calidad_display }}</strong>
-        {% if lote.etapa_proceso %}| Etapa: {{ lote.get_etapa_proceso_display }}{% endif %}
+        Estado de calidad: <strong>{{ lote.get_estado_calidad_display }}</strong> |
+        Etapa: <strong>{{ lote.get_etapa_proceso_display|default:"Sin iniciar" }}</strong>
     </p>
 
     {% for message in messages %}
         <p><strong>{{ message }}</strong></p>
     {% endfor %}
+
+    {% if lote.estado_calidad == 'PENDIENTE' and lote.etapa_proceso != 'FINALIZADO' and siguiente_etapa %}
+        <form method="post" style="margin-bottom: 18px;">
+            {% csrf_token %}
+            <input type="hidden" name="accion" value="avanzar_etapa">
+            <button type="submit" class="boton-ingresar">
+                {% if siguiente_etapa == 'Finalizado' %}Finalizar producción{% else %}Avanzar a {{ siguiente_etapa }}{% endif %}
+            </button>
+        </form>
+    {% endif %}
+
+    {% if producto_form %}
+        <h2>Producto terminado</h2>
+        <p>El proceso está finalizado. Definí el producto terminado para enviarlo a Calidad.</p>
+        <form method="post" class="formulario">
+            {% csrf_token %}
+            <input type="hidden" name="accion" value="crear_producto">
+            {{ producto_form.as_p }}
+            <div class="acciones-formulario">
+                <button type="submit" class="boton-ingresar">Crear producto terminado</button>
+            </div>
+        </form>
+    {% elif lote.etapa_proceso == 'FINALIZADO' and lote.id_producto %}
+        <p><strong>Producto terminado listo para Calidad.</strong></p>
+    {% endif %}
 
     <h2>Materia prima utilizada</h2>
     <div class="tabla-responsive">
@@ -65,6 +90,6 @@
             </div>
         </form>
     {% else %}
-        <p><em>Este lote ya no está pendiente: no se pueden modificar sus insumos.</em></p>
+        <p><em>Este lote no admite más insumos.</em></p>
     {% endif %}
 {% endblock %}

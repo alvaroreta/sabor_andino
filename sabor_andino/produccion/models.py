@@ -17,6 +17,7 @@ class Lote(models.Model):
         MEZCLADO = 'MEZCLADO', 'Mezclado'
         FRACCIONAMIENTO = 'FRACCIONAMIENTO', 'Fraccionamiento'
         ENVASADO_ETIQUETADO = 'ENVASADO_ETIQUETADO', 'Envasado y Etiquetado'
+        FINALIZADO = 'FINALIZADO', 'Finalizado'
 
     id_lote = models.AutoField(primary_key=True)
     is_active = models.BooleanField('Activo', default=True)
@@ -24,6 +25,8 @@ class Lote(models.Model):
         'catalogo.Producto',
         on_delete=models.CASCADE,
         db_column='id_producto',
+        null=True,
+        blank=True,
     )
     fecha_elaboracion = models.DateField()
     hora_elaboracion = models.TimeField()
@@ -49,10 +52,14 @@ class Lote(models.Model):
 
     @property
     def admite_consumos(self):
-        return self.estado_calidad == self.EstadoCalidad.PENDIENTE
+        return (
+            self.estado_calidad == self.EstadoCalidad.PENDIENTE
+            and self.etapa_proceso != self.EtapaProceso.FINALIZADO
+        )
 
     def __str__(self):
-        return f"Lote #{self.id_lote} - {self.id_producto}"
+        producto = self.id_producto or 'Sin producto'
+        return f"Lote #{self.id_lote} - {producto}"
 
 
 class ConsumoInsumoLote(models.Model):

@@ -60,6 +60,8 @@ class LiberacionLoteForm(forms.ModelForm):
         self.fields['id_lote'].queryset = Lote.objects.filter(
             is_active=True,
             estado_calidad=Lote.EstadoCalidad.PENDIENTE,
+            etapa_proceso=Lote.EtapaProceso.FINALIZADO,
+            id_producto__isnull=False,
         )
         self.fields['resultado'].choices = [
             ('LIBERADO', 'Liberado'),

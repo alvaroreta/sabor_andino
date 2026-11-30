@@ -1,8 +1,9 @@
+from decimal import Decimal
+
 from django import forms
 from django.core.exceptions import ValidationError
 
 from acopio.models import EstadoCalidad, MateriaPrima
-from catalogo.models import Producto
 from .models import ConsumoInsumoLote, Lote
 
 
@@ -10,24 +11,15 @@ class ProduccionForm(forms.ModelForm):
     class Meta:
         model = Lote
         fields = [
-            'id_producto',
             'fecha_elaboracion',
             'hora_elaboracion',
             'cantidad_producto',
-            'etapa_proceso',
         ]
         widgets = {
             'fecha_elaboracion': forms.DateInput(attrs={'type': 'date'}),
             'hora_elaboracion': forms.TimeInput(attrs={'type': 'time'}),
             'cantidad_producto': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01', 'min': '0.01'}),
-            'etapa_proceso': forms.Select(attrs={'class': 'form-select'}),
         }
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self.fields['id_producto'].queryset = Producto.objects.filter(is_active=True)
-        self.fields['id_producto'].empty_label = 'Seleccione un producto'
-        self.fields['etapa_proceso'].choices = [('', 'Sin etapa definida')] + list(Lote.EtapaProceso.choices)
 
 
 class ConsumoInsumoLoteForm(forms.ModelForm):
@@ -53,7 +45,7 @@ class ConsumoInsumoLoteForm(forms.ModelForm):
         cleaned = super().clean()
 
         if self.lote and not self.lote.admite_consumos:
-            raise ValidationError('Solo se pueden agregar insumos a lotes PENDIENTES.')
+            raise ValidationError('Solo se pueden agregar insumos a lotes PENDIENTES y no finalizados.')
 
         mp = cleaned.get('id_materia_prima')
         cantidad = cleaned.get('cantidad_utilizada_kg')
@@ -65,3 +57,28 @@ class ConsumoInsumoLoteForm(forms.ModelForm):
             )
 
         return cleaned
+
+
+class ProductoTerminadoForm(forms.Form):
+    nombre = forms.CharField(
+        max_length=100,
+        label='Nombre del producto',
+        widget=forms.TextInput(attrs={'class': 'form-control'}),
+    )
+    linea = forms.CharField(
+        max_length=50,
+        label='Línea',
+        widget=forms.TextInput(attrs={'class': 'form-control'}),
+    )
+    presentacion = forms.CharField(
+        max_length=30,
+        label='Presentación',
+        widget=forms.TextInput(attrs={'class': 'form-control'}),
+    )
+    precio_lista_1 = forms.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        min_value=Decimal('0.01'),
+        label='Precio lista 1',
+        widget=forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01', 'min': '0.01'}),
+    )

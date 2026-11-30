@@ -4,8 +4,9 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
 from usuarios.decorators import roles_requeridos
+from catalogo.models import Producto
 from . import services
-from .forms import ConsumoInsumoLoteForm, ProduccionForm
+from .forms import ConsumoInsumoLoteForm, ProduccionForm, ProductoTerminadoForm
 from .models import ConsumoInsumoLote, Lote
 
 
@@ -32,8 +33,48 @@ def lista_lotes(request):
 @roles_requeridos('JEFA_PLANTA', 'SOCIO_GERENTE')
 def detalle_lote(request, id_lote):
     lote = get_object_or_404(Lote, pk=id_lote, is_active=True)
+    accion = request.POST.get('accion')
+    form = ConsumoInsumoLoteForm(lote=lote)
+    producto_form = None
 
-    if request.method == 'POST':
+    if request.method == 'POST' and accion == 'avanzar_etapa':
+        try:
+            services.avanzar_etapa(lote.pk)
+        except ValidationError as error:
+            messages.error(request, error.messages[0])
+        else:
+            messages.success(request, 'Etapa de producción actualizada.')
+        return redirect('produccion:detalle_lote', id_lote=lote.pk)
+
+    if request.method == 'POST' and accion == 'crear_producto':
+        if lote.etapa_proceso != Lote.EtapaProceso.FINALIZADO or lote.id_producto_id:
+            messages.error(request, 'El lote no está listo para crear el producto terminado.')
+            return redirect('produccion:detalle_lote', id_lote=lote.pk)
+
+        producto_form = ProductoTerminadoForm(request.POST)
+        if producto_form.is_valid():
+            datos = producto_form.cleaned_data
+            producto = Producto.objects.filter(
+                nombre=datos['nombre'],
+                linea=datos['linea'],
+                presentacion=datos['presentacion'],
+                is_active=True,
+            ).first()
+
+            if producto is None:
+                producto = Producto.objects.create(
+                    nombre=datos['nombre'],
+                    linea=datos['linea'],
+                    presentacion=datos['presentacion'],
+                    precio_lista_1=datos['precio_lista_1'],
+                )
+
+            lote.id_producto = producto
+            lote.save(update_fields=['id_producto'])
+            messages.success(request, 'Producto terminado creado y asignado al lote.')
+            return redirect('produccion:detalle_lote', id_lote=lote.pk)
+
+    elif request.method == 'POST':
         form = ConsumoInsumoLoteForm(request.POST, lote=lote)
         if form.is_valid():
             try:
@@ -47,8 +88,16 @@ def detalle_lote(request, id_lote):
             else:
                 messages.success(request, 'Insumo agregado y stock actualizado.')
                 return redirect('produccion:detalle_lote', id_lote=lote.pk)
-    else:
-        form = ConsumoInsumoLoteForm(lote=lote)
+
+    if (
+        lote.etapa_proceso == Lote.EtapaProceso.FINALIZADO
+        and not lote.id_producto_id
+        and producto_form is None
+    ):
+        producto_form = ProductoTerminadoForm()
+
+    siguiente = services.siguiente_etapa(lote)
+    siguiente_etapa = Lote.EtapaProceso(siguiente).label if siguiente else ''
 
     consumos = ConsumoInsumoLote.objects.filter(
         id_lote=lote,
@@ -59,6 +108,8 @@ def detalle_lote(request, id_lote):
         'lote': lote,
         'consumos': consumos,
         'form': form,
+        'producto_form': producto_form,
+        'siguiente_etapa': siguiente_etapa,
     })
 
 

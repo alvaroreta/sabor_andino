@@ -59,6 +59,8 @@ def liberar_lote(request):
     lotes_pendientes = Lote.objects.filter(
         is_active=True,
         estado_calidad=Lote.EstadoCalidad.PENDIENTE,
+        etapa_proceso=Lote.EtapaProceso.FINALIZADO,
+        id_producto__isnull=False,
     ).select_related('id_producto')
 
     if request.method == 'POST':
@@ -66,8 +68,12 @@ def liberar_lote(request):
         if form.is_valid():
             with transaction.atomic():
                 lote = Lote.objects.select_for_update().get(pk=form.cleaned_data['id_lote'].pk)
-                if lote.estado_calidad != Lote.EstadoCalidad.PENDIENTE:
-                    form.add_error('id_lote', 'El lote ya fue evaluado.')
+                if (
+                    lote.estado_calidad != Lote.EstadoCalidad.PENDIENTE
+                    or lote.etapa_proceso != Lote.EtapaProceso.FINALIZADO
+                    or not lote.id_producto_id
+                ):
+                    form.add_error('id_lote', 'El lote no está listo para evaluación.')
                     return render(request, 'calidad/liberar_lotes.html', {
                         'form': form,
                         'lotes_pendientes': lotes_pendientes,

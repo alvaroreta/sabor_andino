@@ -4,6 +4,44 @@ from django.db import transaction
 from acopio.models import EstadoCalidad, MateriaPrima
 from .models import ConsumoInsumoLote, Lote
 
+ETAPAS = [
+    Lote.EtapaProceso.SECADO,
+    Lote.EtapaProceso.ESTACIONADO,
+    Lote.EtapaProceso.MOLIENDA,
+    Lote.EtapaProceso.MEZCLADO,
+    Lote.EtapaProceso.FRACCIONAMIENTO,
+    Lote.EtapaProceso.ENVASADO_ETIQUETADO,
+    Lote.EtapaProceso.FINALIZADO,
+]
+
+
+def siguiente_etapa(lote):
+    if lote.etapa_proceso == Lote.EtapaProceso.FINALIZADO:
+        return None
+    if not lote.etapa_proceso:
+        return ETAPAS[0]
+    if lote.etapa_proceso not in ETAPAS:
+        return ETAPAS[0]
+    indice = ETAPAS.index(lote.etapa_proceso)
+    if indice + 1 >= len(ETAPAS):
+        return None
+    return ETAPAS[indice + 1]
+
+
+@transaction.atomic
+def avanzar_etapa(lote_id):
+    lote = Lote.objects.select_for_update().get(pk=lote_id, is_active=True)
+    if lote.estado_calidad != Lote.EstadoCalidad.PENDIENTE:
+        raise ValidationError('No se puede avanzar un lote que ya fue evaluado por calidad.')
+
+    siguiente = siguiente_etapa(lote)
+    if not siguiente:
+        raise ValidationError('El lote ya está finalizado.')
+
+    lote.etapa_proceso = siguiente
+    lote.save(update_fields=['etapa_proceso'])
+    return lote
+
 
 @transaction.atomic
 def registrar_consumo(lote_id, materia_prima_id, cantidad):

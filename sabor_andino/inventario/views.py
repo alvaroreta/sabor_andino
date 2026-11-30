@@ -18,10 +18,12 @@ def lista_ajustes(request):
         'id_producto'
     ).order_by('-fecha')
 
+    productos = Producto.objects.filter(is_active=True).order_by('nombre')
+
     return render(
         request,
         'inventario/lista_ajustes.html',
-        {'ajustes': ajustes}
+        {'ajustes': ajustes, 'productos': productos}
     )
 
 
