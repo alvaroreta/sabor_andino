@@ -4,40 +4,70 @@
 {% block title %}Materias Primas - Sabor Andino{% endblock %}
 
 {% block content %}
+{% if user.rol != 'ACOPIADOR' and user.rol != 'SOCIO_GERENTE' %}
+<div class="pantalla-error">
+    <p>Usted no tiene permisos para acceder a este módulo.</p>
+    <img src="{% static 'img/sabor_andino_logo.png' %}" alt="Sabor Andino" width="150" height="80">
+</div>
+{% endif %}
+
 {% if user.rol == 'ACOPIADOR' or user.rol == 'SOCIO_GERENTE' %}
 <h1>Materias Primas Registradas</h1>
 
-<div style="margin-bottom: 20px;">
+<!-- Alertas de retroalimentación de Django (éxito/error) -->
+{% if messages %}
+    {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}" style="padding: 10px; margin-bottom: 15px; border-radius: 4px;">
+            {{ message }}
+        </div>
+    {% endfor %}
+{% endif %}
+
+<div style="margin-bottom: 20px; display: flex; gap: 10px; flex-wrap: wrap;">
     <a href="{% url 'acopio:crear_materia_prima' %}" class="boton-ingresar" style="text-decoration: none; padding: 10px 20px; display: inline-block;">+ Cargar Nueva Materia Prima</a>
     <a href="{% url 'acopio:acopio_dashboard' %}" class="boton-ingresar" style="text-decoration: none; padding: 10px 20px; display: inline-block; background-color: #4a5568;">Volver a Acopio</a>
 </div>
 
 <div class="cont-prin">
     {% if materias_primas %}
-        <table style="width: 100%; border-collapse: collapse;">
+    <div class="tabla-responsive">
+        <table class="tabla-estandar">
             <thead>
-                <tr style="background-color: #f8f9fa;">
-                    <th style="padding: 10px;">ID</th>
-                    <th style="padding: 10px;">Materia Prima</th>
-                    <th style="padding: 10px;">Proveedor</th>
-                    <th style="padding: 10px;">Stock (Kg)</th>
-                    <th style="padding: 10px;">Estado Calidad</th>
+                <tr>
+                    <th>ID</th>
+                    <th>Materia Prima</th>
+                    <th>Proveedor</th>
+                    <th>Stock (Kg)</th>
+                    <th>Estado Calidad</th>
+                    <th style="text-align: center;">Acciones</th>
                 </tr>
             </thead>
             <tbody>
                 {% for mp in materias_primas %}
-                <tr style="border-bottom: 1px solid #dee2e6; text-align: center;">
-                    <td style="padding: 10px;">{{ mp.id_materia_prima }}</td>
-                    <td style="padding: 10px; font-weight: bold;">{{ mp.nombre }}</td>
-                    <td style="padding: 10px;">{{ mp.id_proveedor.nombre }}</td>
-                    <td style="padding: 10px; color: #2b6cb0; font-weight: bold;">{{ mp.stock_kilos }} kg</td>
-                    <td style="padding: 10px;">{{ mp.get_estado_calidad_display }}</td>
+                <tr>
+                    <td>{{ mp.id_materia_prima }}</td>
+                    <td><strong>{{ mp.nombre }}</strong></td>
+                    <td>{{ mp.id_proveedor.nombre }}</td>
+                    <td class="texto-destacado">{{ mp.stock_kilos }} kg</td>
+                    <td>{{ mp.get_estado_calidad_display }}</td>
+                    <td style="text-align: center;">
+                        {% if mp.estado_calidad == 'PENDIENTE' %}
+                            <a href="{% url 'acopio:editar_materia_prima' mp.pk %}" class="boton-ingresar" style="text-decoration: none; padding: 5px 10px; font-size: 0.9em;">
+                                Editar
+                            </a>
+                        {% else %}
+                            <button disabled style="padding: 5px 10px; font-size: 0.9em; opacity: 0.6; cursor: not-allowed;" title="Solo se permite editar en estado Pendiente">
+                                Bloqueado
+                            </button>
+                        {% endif %}
+                    </td>
                 </tr>
                 {% endfor %}
             </tbody>
         </table>
+    </div>
     {% else %}
-        <p>No hay materias primas registradas.</p>
+    <p>No hay materias primas registradas.</p>
     {% endif %}
 </div>
 {% endif %}

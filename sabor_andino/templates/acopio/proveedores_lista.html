@@ -12,9 +12,18 @@
 {% endif %}
 
 {% if user.rol == 'ACOPIADOR' or user.rol == 'SOCIO_GERENTE' %}
-<h1>Productores / Proveedores Registrados</h1>
+<h1>Proveedores Registrados</h1>
 
-<div style="margin-bottom: 20px;">
+<!-- Mensajes de notificación del sistema -->
+{% if messages %}
+    {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}" style="padding: 10px; margin-bottom: 15px; border-radius: 4px;">
+            {{ message }}
+        </div>
+    {% endfor %}
+{% endif %}
+
+<div style="margin-bottom: 20px; display: flex; gap: 10px; flex-wrap: wrap;">
     <a href="{% url 'acopio:crear_proveedor' %}" class="boton-ingresar" style="text-decoration: none; padding: 10px 20px; display: inline-block;">+ Registrar Nuevo Proveedor</a>
     <a href="{% url 'acopio:acopio_dashboard' %}" class="boton-ingresar" style="text-decoration: none; padding: 10px 20px; display: inline-block; background-color: #4a5568;">Volver a Acopio</a>
 </div>
@@ -26,27 +35,31 @@
             <thead>
                 <tr>
                     <th>ID</th>
-                    <th>Nombre / Razón Social</th>
+                    <th>Nombre</th>
                     <th>Teléfono</th>
-                    <th>Dirección / Localidad</th>
-                    <th>Rubro</th>
+                    <th>Dirección</th>
+                    <th style="text-align: center;">Acciones</th>
                 </tr>
             </thead>
             <tbody>
-                {% for p in proveedores %}
+                {% for prov in proveedores %}
                 <tr>
-                    <td>{{ p.id_proveedor }}</td>
-                    <td><strong>{{ p.nombre }}</strong></td>
-                    <td>{{ p.telefono }}</td>
-                    <td>{{ p.direccion }}</td>
-                    <td>{{ p.rubro }}</td>
+                    <td>{{ prov.id_proveedor }}</td>
+                    <td><strong>{{ prov.nombre }}</strong></td>
+                    <td>{{ prov.telefono|default:"-" }}</td>
+                    <td>{{ prov.direccion|default:"-" }}</td>
+                    <td style="text-align: center;">
+                        <a href="{% url 'acopio:editar_proveedor' prov.pk %}" class="boton-ingresar" style="text-decoration: none; padding: 5px 10px; font-size: 0.9em;">
+                            Editar
+                        </a>
+                    </td>
                 </tr>
                 {% endfor %}
             </tbody>
         </table>
     </div>
     {% else %}
-    <p>No hay proveedores registrados aún.</p>
+    <p>No hay proveedores registrados.</p>
     {% endif %}
 </div>
 {% endif %}
