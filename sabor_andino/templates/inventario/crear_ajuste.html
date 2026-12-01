@@ -8,22 +8,33 @@
 
 <p>Complete los datos para registrar una entrada o salida de stock.</p>
 
-<form method="POST" class="formulario">
+<form method="POST" class="formulario" id="form-ajuste">
 
     {% csrf_token %}
 
     {{ form.non_field_errors }}
 
     <div class="campo-formulario">
+        <label for="{{ form.tipo_elemento.id_for_label }}">Tipo de elemento</label>
+        {{ form.tipo_elemento }}
+        {{ form.tipo_elemento.errors }}
+    </div>
+
+    <div class="campo-formulario" id="campo-materia-prima">
         <label for="{{ form.id_materia_prima.id_for_label }}">Materia prima</label>
         {{ form.id_materia_prima }}
         {{ form.id_materia_prima.errors }}
     </div>
 
-    <div class="campo-formulario">
-        <label for="{{ form.id_producto.id_for_label }}">Producto</label>
+    <div class="campo-formulario" id="campo-producto">
+        <label for="{{ form.id_producto.id_for_label }}">Producto terminado</label>
         {{ form.id_producto }}
         {{ form.id_producto.errors }}
+    </div>
+
+    <div class="campo-formulario">
+        <label>Stock actual</label>
+        <p id="stock-actual">Seleccione un elemento para consultar su stock.</p>
     </div>
 
     <div class="campo-formulario">
@@ -45,10 +56,80 @@
     </div>
 
     <div class="acciones-formulario">
-        <button type="submit" class="boton-ingresar">Guardar ajuste</button>
-        <a href="{% url 'lista_ajustes' %}" class="boton-secundario">Cancelar</a>
+        <button type="submit" class="boton-ingresar">Registrar ajuste</button>
+        <a href="{% url 'tablero_inventario' %}" class="boton-secundario">Cancelar</a>
     </div>
 
 </form>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const tipoElemento = document.getElementById('id_tipo_elemento');
+    const materiaPrima = document.getElementById('id_id_materia_prima');
+    const producto = document.getElementById('id_id_producto');
+    const campoMateriaPrima = document.getElementById('campo-materia-prima');
+    const campoProducto = document.getElementById('campo-producto');
+    const stockActual = document.getElementById('stock-actual');
+    const urlStock = "{% url 'consultar_stock' %}";
+
+    if (!tipoElemento || !materiaPrima || !producto || !stockActual) {
+        return;
+    }
+
+    function actualizarStock() {
+        const tipo = tipoElemento.value;
+        let elementoId = '';
+
+        if (tipo === 'MATERIA_PRIMA') {
+            elementoId = materiaPrima.value;
+        } else if (tipo === 'PRODUCTO') {
+            elementoId = producto.value;
+        }
+
+        if (!elementoId) {
+            stockActual.textContent = 'Seleccione un elemento para consultar su stock.';
+            return;
+        }
+
+        stockActual.textContent = 'Consultando stock...';
+
+        const parametros = new URLSearchParams({ tipo: tipo, id: elementoId });
+
+        fetch(`${urlStock}?${parametros.toString()}`)
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('No se pudo consultar el stock.');
+                }
+                return response.json();
+            })
+            .then(data => {
+                stockActual.textContent = `${data.stock} ${data.unidad}`;
+            })
+            .catch(() => {
+                stockActual.textContent = 'No se pudo consultar el stock.';
+            });
+    }
+
+    function actualizarCampos() {
+        if (tipoElemento.value === 'MATERIA_PRIMA') {
+            campoMateriaPrima.style.display = '';
+            campoProducto.style.display = 'none';
+            producto.value = '';
+        } else {
+            campoMateriaPrima.style.display = 'none';
+            campoProducto.style.display = '';
+            materiaPrima.value = '';
+        }
+
+        actualizarStock();
+    }
+
+    tipoElemento.addEventListener('change', actualizarCampos);
+    materiaPrima.addEventListener('change', actualizarStock);
+    producto.addEventListener('change', actualizarStock);
+
+    actualizarCampos();
+});
+</script>
 
 {% endblock %}
