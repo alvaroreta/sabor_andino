@@ -1,6 +1,8 @@
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.core.exceptions import PermissionDenied
 from django.shortcuts import get_object_or_404, render, redirect
-from .forms import UsuarioForm
+from .forms import PerfilPropioForm, PerfilSocioForm, PerfilSocioPropioForm, UsuarioForm
 from .decorators import roles_requeridos
 from .models import Usuario
 
@@ -10,6 +12,42 @@ def perfil(request):
     return render(request, 'usuarios/perfil.html', {
         'perfil_usuario': request.user,
         'es_propio': True,
+    })
+
+
+@login_required
+def editar_perfil(request, user_id=None):
+    if user_id is None:
+        usuario = request.user
+        if request.user.rol == 'SOCIO_GERENTE':
+            form_class = PerfilSocioPropioForm
+        else:
+            form_class = PerfilPropioForm
+    else:
+        if request.user.rol != 'SOCIO_GERENTE':
+            raise PermissionDenied
+        usuario = get_object_or_404(Usuario, pk=user_id)
+        if usuario.pk == request.user.pk:
+            form_class = PerfilSocioPropioForm
+        else:
+            form_class = PerfilSocioForm
+
+    if request.method == 'POST':
+        form = form_class(request.POST, request.FILES, instance=usuario)
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Perfil actualizado correctamente.')
+            if user_id is None:
+                return redirect('perfil')
+            return redirect('usuarios:detalle', user_id=usuario.pk)
+    else:
+        form = form_class(instance=usuario)
+
+    return render(request, 'usuarios/perfil_form.html', {
+        'form': form,
+        'perfil_usuario': usuario,
+        'es_ajeno': user_id is not None,
+        'perfil_limitado': form_class is PerfilPropioForm,
     })
 
 
