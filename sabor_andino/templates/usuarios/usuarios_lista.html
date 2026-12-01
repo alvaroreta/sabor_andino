@@ -32,7 +32,10 @@
                         {% else %}
                             <a href="{% url 'usuarios:detalle' usuario.pk %}" class="btn-tabla">VER</a>
                             <a href="{% url 'usuarios:editar' usuario.pk %}" class="btn-tabla">EDITAR</a>
-                            <button type="button" class="btn-tabla btn-tabla-peligro">ELIMINAR</button>
+                            <form method="post" action="{% url 'usuarios:eliminar' usuario.pk %}" style="margin: 0;" onsubmit="return confirm('¿Eliminar este usuario? Quedará inactivo y no podrá iniciar sesión.');">
+                                {% csrf_token %}
+                                <button type="submit" class="btn-tabla btn-tabla-peligro">ELIMINAR</button>
+                            </form>
                         {% endif %}
                     </div>
                 </td>

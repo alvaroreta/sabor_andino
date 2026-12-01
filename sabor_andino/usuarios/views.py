@@ -2,6 +2,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.shortcuts import get_object_or_404, render, redirect
+from django.views.decorators.http import require_POST
 from .forms import PerfilPropioForm, PerfilSocioForm, PerfilSocioPropioForm, UsuarioForm
 from .decorators import roles_requeridos
 from .models import Usuario
@@ -62,6 +63,25 @@ def perfil_usuario(request, user_id):
 
 
 ##-- Crea consulta a todos los usuarios activos del sistema (IS_ACTIVE == True)- Restringido a SOCIO_GERENTE
+@roles_requeridos('SOCIO_GERENTE')
+@require_POST
+def eliminar_usuario(request, user_id):
+    usuario = get_object_or_404(Usuario, pk=user_id)
+
+    if usuario.pk == request.user.pk:
+        messages.error(request, 'No podés eliminar tu propio usuario.')
+        return redirect('usuarios:lista')
+
+    if not usuario.is_active:
+        messages.info(request, 'El usuario ya estaba inactivo.')
+        return redirect('usuarios:lista')
+
+    usuario.is_active = False
+    usuario.save(update_fields=['is_active'])
+    messages.success(request, f'Usuario {usuario.email} eliminado correctamente.')
+    return redirect('usuarios:lista')
+
+
 @roles_requeridos('SOCIO_GERENTE')
 def lista_usuarios(request):
     usuarios = Usuario.objects.filter(is_active=True).order_by('last_name', 'first_name')
