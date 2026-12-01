@@ -61,6 +61,18 @@
             {% endblock %}
         </main>
     </div>
-</body>
 
+    {% if messages %}
+    <script>
+        (function () {
+            const mensajes = [
+                {% for message in messages %}"{{ message|escapejs }}"{% if not forloop.last %},{% endif %}{% endfor %}
+            ];
+            if (mensajes.length) {
+                alert(mensajes.join('\n\n'));
+            }
+        })();
+    </script>
+    {% endif %}
+</body>
 </html>
