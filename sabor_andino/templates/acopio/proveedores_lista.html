@@ -30,6 +30,7 @@
                     <th>Teléfono</th>
                     <th>Dirección / Localidad</th>
                     <th>Rubro</th>
+                    <th style="text-align: center;">Acciones</th>
                 </tr>
             </thead>
             <tbody>
@@ -40,6 +41,9 @@
                     <td>{{ p.telefono }}</td>
                     <td>{{ p.direccion }}</td>
                     <td>{{ p.rubro }}</td>
+                    <td style="text-align: center;">
+                        <a href="{% url 'acopio:editar_proveedor' p.pk %}" class="btn-tabla">EDITAR</a>
+                    </td>
                 </tr>
                 {% endfor %}
             </tbody>
