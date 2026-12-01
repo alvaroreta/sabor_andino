@@ -20,7 +20,7 @@ from django.contrib import admin
 from django.contrib.auth import views as auth_views
 from django.shortcuts import redirect
 from django.urls import include, path
-from usuarios.views import perfil as perfil_view
+from usuarios.views import editar_perfil as editar_perfil_view, perfil as perfil_view
 
 
 def inicio(request):
@@ -32,6 +32,7 @@ urlpatterns = [
     path('', inicio, name='inicio'),
     path('login/', auth_views.LoginView.as_view(), name='login'),
     path('logout/', auth_views.LogoutView.as_view(), name='logout'),
+    path('perfil/editar/', editar_perfil_view, name='editar_perfil'),
     path('perfil/', perfil_view, name='perfil'),
     path('admin/', admin.site.urls),
     path('usuarios/', include('usuarios.urls')),
