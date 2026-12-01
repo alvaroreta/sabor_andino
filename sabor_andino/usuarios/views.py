@@ -93,7 +93,8 @@ def crear_usuario(request):
     if request.method == 'POST':
         form = UsuarioForm(request.POST, request.FILES)
         if form.is_valid():
-            form.save()
+            usuario = form.save()
+            messages.success(request, f'Usuario {usuario.email} creado correctamente.')
             return redirect('usuarios:lista')
     else:
         form = UsuarioForm()
