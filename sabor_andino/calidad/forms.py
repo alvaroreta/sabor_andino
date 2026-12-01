@@ -35,6 +35,9 @@ class ControlMateriaPrimaForm(forms.ModelForm):
         self.fields['id_detalle_acopio'].queryset = DetalleAcopio.objects.filter(
             is_active=True,
             id_materia_prima__estado_calidad='PENDIENTE',
+        ).select_related(
+            'id_materia_prima',
+            'id_comprobante_acopio',
         )
         self.fields['resultado'].choices = [
             ('APROBADO', 'Aprobado'),
