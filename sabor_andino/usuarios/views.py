@@ -20,9 +20,10 @@ def perfil(request):
         'es_propio': True,
     })
 
-
+##-- Función de edición de perfil
 @login_required
 def editar_perfil(request, user_id=None):
+    ##-- Chequeo de tipo de usuario para 
     if user_id is None:
         usuario = request.user
         if request.user.rol == 'SOCIO_GERENTE':
@@ -106,15 +107,17 @@ def crear_usuario(request):
 
     return render(request, 'usuarios/usuario_form.html', {'form': form})
 
-
+##--Función de vista de panel general de información restringido a socio_gerente
 @roles_requeridos('SOCIO_GERENTE')
 def panel(request):
+    ##--Define las variables a mostrar
     hoy = timezone.localdate()
     materias = MateriaPrima.objects.filter(is_active=True)
     productos = Producto.objects.filter(is_active=True)
     usuarios = Usuario.objects.filter(is_active=True)
     lotes = Lote.objects.filter(is_active=True)
 
+    ##--Crea diccionario con consultas a la base de datos a partir de sumas y conteos a los registros existentes
     contexto = {
         'total_materias': materias.count(),
         'kilos_materia_prima': materias.aggregate(total=Sum('stock_kilos'))['total'] or 0,
