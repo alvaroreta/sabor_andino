@@ -58,9 +58,10 @@ def control_materia_prima(request):
 def liberar_lote(request):
     lotes_pendientes = Lote.objects.filter(
         is_active=True,
-        estado_calidad=Lote.EstadoCalidad.PENDIENTE,
         etapa_proceso=Lote.EtapaProceso.FINALIZADO,
         id_producto__isnull=False,
+    ).exclude(
+        planillacalidad__tipo_evaluacion=PlanillaCalidad.TipoEvaluacion.LOTE_PT,
     ).select_related('id_producto')
 
     if request.method == 'POST':
@@ -69,8 +70,7 @@ def liberar_lote(request):
             with transaction.atomic():
                 lote = Lote.objects.select_for_update().get(pk=form.cleaned_data['id_lote'].pk)
                 if (
-                    lote.estado_calidad != Lote.EstadoCalidad.PENDIENTE
-                    or lote.etapa_proceso != Lote.EtapaProceso.FINALIZADO
+                    lote.etapa_proceso != Lote.EtapaProceso.FINALIZADO
                     or not lote.id_producto_id
                 ):
                     form.add_error('id_lote', 'El lote no está listo para evaluación.')
@@ -83,9 +83,6 @@ def liberar_lote(request):
                 planilla.id_usuario = request.user
                 planilla.tipo_evaluacion = PlanillaCalidad.TipoEvaluacion.LOTE_PT
                 planilla.save()
-
-                lote.estado_calidad = planilla.resultado
-                lote.save(update_fields=['estado_calidad'])
 
                 if planilla.resultado == PlanillaCalidad.Resultado.LIBERADO:
                     producto = Producto.objects.select_for_update().get(pk=lote.id_producto_id)

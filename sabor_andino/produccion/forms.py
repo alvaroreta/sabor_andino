@@ -7,18 +7,32 @@ from acopio.models import EstadoCalidad, MateriaPrima
 from .models import ConsumoInsumoLote, Lote
 
 
+class FotoLoteWidget(forms.ClearableFileInput):
+    template_name = 'widgets/clearable_file_input.html'
+
+
 class ProduccionForm(forms.ModelForm):
     class Meta:
         model = Lote
         fields = [
             'fecha_elaboracion',
             'hora_elaboracion',
-            'cantidad_producto',
         ]
         widgets = {
             'fecha_elaboracion': forms.DateInput(attrs={'type': 'date'}),
             'hora_elaboracion': forms.TimeInput(attrs={'type': 'time'}),
-            'cantidad_producto': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01', 'min': '0.01'}),
+        }
+
+
+class FotografiaLoteForm(forms.ModelForm):
+    class Meta:
+        model = Lote
+        fields = ['fotografia']
+        widgets = {
+            'fotografia': FotoLoteWidget(attrs={
+                'class': 'form-control',
+                'accept': 'image/*',
+            }),
         }
 
 
@@ -45,7 +59,7 @@ class ConsumoInsumoLoteForm(forms.ModelForm):
         cleaned = super().clean()
 
         if self.lote and not self.lote.admite_consumos:
-            raise ValidationError('Solo se pueden agregar insumos a lotes PENDIENTES y no finalizados.')
+            raise ValidationError('Solo se pueden agregar insumos a lotes no finalizados.')
 
         mp = cleaned.get('id_materia_prima')
         cantidad = cleaned.get('cantidad_utilizada_kg')

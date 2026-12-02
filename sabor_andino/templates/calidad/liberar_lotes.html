@@ -17,7 +17,6 @@
                     <th>Lote</th>
                     <th>Producto</th>
                     <th>Cantidad</th>
-                    <th>Estado</th>
                 </tr>
             </thead>
             <tbody>
@@ -26,11 +25,10 @@
                     <td>{{ lote.id_lote }}</td>
                     <td>{{ lote.id_producto }}</td>
                     <td>{{ lote.cantidad_producto }}</td>
-                    <td>{{ lote.get_estado_calidad_display }}</td>
                 </tr>
                 {% empty %}
                 <tr>
-                    <td colspan="4" class="celda-vacia">No hay lotes pendientes de evaluación en este momento.</td>
+                    <td colspan="3" class="celda-vacia">No hay lotes pendientes de evaluación en este momento.</td>
                 </tr>
                 {% endfor %}
             </tbody>

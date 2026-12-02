@@ -25,7 +25,8 @@ def tablero_inventario(request):
     productos = Producto.objects.filter(
         is_active=True,
         lote__is_active=True,
-        lote__estado_calidad='LIBERADO'
+        lote__planillacalidad__tipo_evaluacion='LOTE_PT',
+        lote__planillacalidad__resultado='LIBERADO'
     ).distinct().order_by('nombre')
 
     return render(
@@ -166,7 +167,8 @@ def consultar_stock(request):
             pk=elemento_id,
             is_active=True,
             lote__is_active=True,
-            lote__estado_calidad='LIBERADO'
+            lote__planillacalidad__tipo_evaluacion='LOTE_PT',
+            lote__planillacalidad__resultado='LIBERADO'
         ).distinct().first()
 
         if elemento is None:

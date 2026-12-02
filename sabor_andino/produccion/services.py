@@ -31,9 +31,6 @@ def siguiente_etapa(lote):
 @transaction.atomic
 def avanzar_etapa(lote_id):
     lote = Lote.objects.select_for_update().get(pk=lote_id, is_active=True)
-    if lote.estado_calidad != Lote.EstadoCalidad.PENDIENTE:
-        raise ValidationError('No se puede avanzar un lote que ya fue evaluado por calidad.')
-
     siguiente = siguiente_etapa(lote)
     if not siguiente:
         raise ValidationError('El lote ya está finalizado.')
@@ -47,7 +44,7 @@ def avanzar_etapa(lote_id):
 def registrar_consumo(lote_id, materia_prima_id, cantidad):
     lote = Lote.objects.select_for_update().get(pk=lote_id, is_active=True)
     if not lote.admite_consumos:
-        raise ValidationError('Solo se pueden agregar insumos a lotes PENDIENTES.')
+        raise ValidationError('Solo se pueden agregar insumos a lotes no finalizados.')
 
     mp = MateriaPrima.objects.select_for_update().get(pk=materia_prima_id, is_active=True)
     if mp.estado_calidad != EstadoCalidad.APTA:
@@ -74,7 +71,7 @@ def anular_consumo(consumo_id):
     ).get(pk=consumo_id, is_active=True)
 
     if not consumo.id_lote.admite_consumos:
-        raise ValidationError('No se pueden quitar insumos de un lote que ya no está PENDIENTE.')
+        raise ValidationError('No se pueden quitar insumos de un lote finalizado.')
 
     mp = MateriaPrima.objects.select_for_update().get(pk=consumo.id_materia_prima_id)
     mp.stock_kilos += consumo.cantidad_utilizada_kg

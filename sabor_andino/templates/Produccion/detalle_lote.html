@@ -8,14 +8,30 @@
     <h1>Lote #{{ lote.id_lote }}{% if lote.id_producto %} - {{ lote.id_producto }}{% else %} - Sin producto terminado{% endif %}</h1>
     <p>
         Fecha: {{ lote.fecha_elaboracion|date:"d/m/Y" }} {{ lote.hora_elaboracion|time:"H:i" }} |
-        Cantidad: {{ lote.cantidad_producto }}
-    </p>
-    <p>
-        Estado de calidad: <strong>{{ lote.get_estado_calidad_display }}</strong> |
         Etapa: <strong>{{ lote.get_etapa_proceso_display|default:"Sin iniciar" }}</strong>
     </p>
 
-    {% if lote.estado_calidad == 'PENDIENTE' and lote.etapa_proceso != 'FINALIZADO' and siguiente_etapa %}
+    <div style="display: flex; gap: 24px; align-items: flex-start; flex-wrap: wrap; margin: 18px 0;">
+        <div>
+            {% if lote.fotografia %}
+                <img src="{{ lote.fotografia.url }}" alt="Foto del lote {{ lote.id_lote }}" style="max-width: 260px; max-height: 260px; object-fit: cover; border-radius: 12px;">
+            {% else %}
+                <div style="width: 220px; height: 160px; display: flex; align-items: center; justify-content: center; background-color: #e8e2dc; color: #8a817c; border-radius: 12px;">
+                    Sin foto cargada
+                </div>
+            {% endif %}
+        </div>
+
+        <form method="post" action="{% url 'produccion:actualizar_foto' lote.id_lote %}" enctype="multipart/form-data" class="formulario" style="max-width: 420px;">
+            {% csrf_token %}
+            {{ fotografia_form.as_p }}
+            <div class="acciones-formulario">
+                <button type="submit" class="boton-ingresar">Guardar foto</button>
+            </div>
+        </form>
+    </div>
+
+    {% if lote.etapa_proceso != 'FINALIZADO' and siguiente_etapa %}
         <form method="post" style="margin-bottom: 18px;">
             {% csrf_token %}
             <input type="hidden" name="accion" value="avanzar_etapa">

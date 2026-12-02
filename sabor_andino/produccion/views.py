@@ -1,3 +1,5 @@
+from decimal import Decimal
+
 from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.shortcuts import get_object_or_404, redirect, render
@@ -6,7 +8,12 @@ from django.views.decorators.http import require_POST
 from usuarios.decorators import roles_requeridos
 from catalogo.models import Producto
 from . import services
-from .forms import ConsumoInsumoLoteForm, ProduccionForm, ProductoTerminadoForm
+from .forms import (
+    ConsumoInsumoLoteForm,
+    FotografiaLoteForm,
+    ProduccionForm,
+    ProductoTerminadoForm,
+)
 from .models import ConsumoInsumoLote, Lote
 
 
@@ -15,7 +22,10 @@ def crear_lote(request):
     if request.method == 'POST':
         form = ProduccionForm(request.POST, request.FILES)
         if form.is_valid():
-            lote = form.save()
+            lote = form.save(commit=False)
+            # La cantidad se completa más adelante en el circuito de Calidad.
+            lote.cantidad_producto = Decimal('0')
+            lote.save()
             messages.success(request, f'Lote #{lote.pk} creado correctamente.')
             return redirect('produccion:detalle_lote', id_lote=lote.pk)
     else:
@@ -109,9 +119,25 @@ def detalle_lote(request, id_lote):
         'lote': lote,
         'consumos': consumos,
         'form': form,
+        'fotografia_form': FotografiaLoteForm(instance=lote),
         'producto_form': producto_form,
         'siguiente_etapa': siguiente_etapa,
     })
+
+
+@roles_requeridos('JEFA_PLANTA', 'SOCIO_GERENTE')
+@require_POST
+def actualizar_foto(request, id_lote):
+    lote = get_object_or_404(Lote, pk=id_lote, is_active=True)
+    form = FotografiaLoteForm(request.POST, request.FILES, instance=lote)
+
+    if form.is_valid():
+        form.save()
+        messages.success(request, 'Fotografía del lote actualizada correctamente.')
+    else:
+        messages.error(request, 'No se pudo guardar la fotografía del lote.')
+
+    return redirect('produccion:detalle_lote', id_lote=lote.pk)
 
 
 @roles_requeridos('JEFA_PLANTA', 'SOCIO_GERENTE')

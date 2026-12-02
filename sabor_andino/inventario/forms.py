@@ -71,7 +71,8 @@ class AjusteStockForm(forms.ModelForm):
             Producto.objects.filter(
                 is_active=True,
                 lote__is_active=True,
-                lote__estado_calidad='LIBERADO'
+                lote__planillacalidad__tipo_evaluacion='LOTE_PT',
+                lote__planillacalidad__resultado='LIBERADO'
             ).distinct()
         )
 

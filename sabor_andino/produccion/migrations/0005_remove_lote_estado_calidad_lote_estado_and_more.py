@@ -16,16 +16,6 @@ class Migration(migrations.Migration):
             model_name='lote',
             name='estado_calidad',
         ),
-        migrations.AddField(
-            model_name='lote',
-            name='Estado',
-            field=models.CharField(choices=[('PENDIENTE', 'Pendiente'), ('EN_PROCESO', 'En Proceso'), ('LIBERADO', 'Liberado')], default='PENDIENTE', max_length=20),
-        ),
-        migrations.AddField(
-            model_name='lote',
-            name='Etapa_Proceso',
-            field=models.CharField(blank=True, choices=[('SECADO', 'Secado'), ('ESTACIONADO', 'Estacionado'), ('MOLIENDA', 'Molienda'), ('MEZCLADO', 'Mezclado'), ('FRACCIONAMIENTO', 'Fraccionamiento'), ('ENVASADO_ETIQUETADO', 'Envasado y Etiquetado')], default='', max_length=20),
-        ),
         migrations.AlterField(
             model_name='consumoinsumolote',
             name='cantidad_utilizada_kg',
