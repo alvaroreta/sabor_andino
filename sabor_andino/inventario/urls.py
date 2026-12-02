@@ -1,16 +1,26 @@
+
 from django.urls import path
+
 from . import views
 
-
 urlpatterns = [
+    path('', views.tablero_inventario, name='tablero_inventario'),
+    path('historial/', views.lista_ajustes, name='lista_ajustes'),
+    path('nuevo/', views.crear_ajuste, name='crear_ajuste'),
+    path('consultar-stock/', views.consultar_stock, name='consultar_stock'),
     path(
-        '',
-        views.lista_ajustes,
-        name='lista_ajustes'
+        'producto/<int:producto_id>/desactivar/',
+        views.desactivar_producto,
+        name='desactivar_producto'
     ),
     path(
-        'nuevo/',
-        views.crear_ajuste,
-        name='crear_ajuste'
+        'productos-desactivados/',
+        views.productos_desactivados,
+        name='productos_desactivados'
+    ),
+    path(
+        'producto/<int:producto_id>/reactivar/',
+        views.reactivar_producto,
+        name='reactivar_producto'
     ),
 ]

@@ -16,6 +16,7 @@ def crear_lote(request):
         form = ProduccionForm(request.POST, request.FILES)
         if form.is_valid():
             lote = form.save()
+            messages.success(request, f'Lote #{lote.pk} creado correctamente.')
             return redirect('produccion:detalle_lote', id_lote=lote.pk)
     else:
         form = ProduccionForm()

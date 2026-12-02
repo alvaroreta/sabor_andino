@@ -15,10 +15,6 @@
         Etapa: <strong>{{ lote.get_etapa_proceso_display|default:"Sin iniciar" }}</strong>
     </p>
 
-    {% for message in messages %}
-        <p><strong>{{ message }}</strong></p>
-    {% endfor %}
-
     {% if lote.estado_calidad == 'PENDIENTE' and lote.etapa_proceso != 'FINALIZADO' and siguiente_etapa %}
         <form method="post" style="margin-bottom: 18px;">
             {% csrf_token %}

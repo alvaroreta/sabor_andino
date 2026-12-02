@@ -5,9 +5,15 @@
 {% block content %}
 {% if es_propio %}
 <h1>Mi perfil</h1>
+<div style="margin-bottom: 15px;">
+    <a href="{% url 'editar_perfil' %}" class="boton-ingresar" style="text-decoration: none; padding: 10px 20px; display: inline-block;">Editar perfil</a>
+</div>
 {% else %}
 <h1>Perfil de {{ perfil_usuario.first_name }} {{ perfil_usuario.last_name }}</h1>
 <a href="{% url 'usuarios:lista' %}" class="enlace-volver">← Volver a la lista de usuarios</a>
+<div style="margin-bottom: 15px;">
+    <a href="{% url 'usuarios:editar' perfil_usuario.pk %}" class="boton-ingresar" style="text-decoration: none; padding: 10px 20px; display: inline-block;">Editar este perfil</a>
+</div>
 {% endif %}
 
 <div style="display: flex; gap: 30px; align-items: flex-start; flex-wrap: wrap;">

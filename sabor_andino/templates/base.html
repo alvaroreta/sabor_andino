@@ -45,7 +45,7 @@
                 {% endif %}
 
                 {% if user.rol == 'ENC_DEPOSITO' or user.rol == 'SOCIO_GERENTE' %}
-                <a href="{% url 'lista_ajustes' %}" class="{% if request.resolver_match.url_name == 'lista_ajustes' or request.resolver_match.url_name == 'crear_ajuste' %}activo{% endif %}">Inventario</a>
+                <a href="{% url 'tablero_inventario' %}" class="{% if request.resolver_match.url_name == 'tablero_inventario' or request.resolver_match.url_name == 'lista_ajustes' or request.resolver_match.url_name == 'crear_ajuste' %}activo{% endif %}">Inventario</a>
                 {% endif %}
             </nav>
 
@@ -61,6 +61,18 @@
             {% endblock %}
         </main>
     </div>
-</body>
 
+    {% if messages %}
+    <script>
+        (function () {
+            const mensajes = [
+                {% for message in messages %}"{{ message|escapejs }}"{% if not forloop.last %},{% endif %}{% endfor %}
+            ];
+            if (mensajes.length) {
+                alert(mensajes.join('\n\n'));
+            }
+        })();
+    </script>
+    {% endif %}
+</body>
 </html>
