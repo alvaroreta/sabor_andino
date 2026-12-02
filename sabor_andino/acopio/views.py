@@ -1,7 +1,7 @@
 from django.contrib import messages
 from django.db import transaction
 from django.db.models import Prefetch
-from django.shortcuts import redirect, render
+from django.shortcuts import get_object_or_404, redirect, render
 
 from usuarios.decorators import roles_requeridos
 from .forms import ComprobanteAcopioForm, MateriaPrimaForm, ProveedorForm
@@ -52,7 +52,14 @@ def crear_comprobante(request):
 
                 materia_prima.stock_kilos += comprobante.kilos_netos
                 materia_prima.estado_calidad = EstadoCalidad.PENDIENTE
-                materia_prima.save(update_fields=['stock_kilos', 'estado_calidad'])
+                materia_prima.precio_compra = form.cleaned_data['precio_unitario']
+                materia_prima.peso_grs = comprobante.kilos_netos * 1000
+                materia_prima.save(update_fields=[
+                    'stock_kilos',
+                    'estado_calidad',
+                    'precio_compra',
+                    'peso_grs',
+                ])
 
             messages.success(
                 request,
@@ -83,6 +90,9 @@ def crear_materia_prima(request):
         if form.is_valid():
             materia_prima = form.save(commit=False)
             materia_prima.estado_calidad = EstadoCalidad.PENDIENTE
+            materia_prima.stock_kilos = 0
+            materia_prima.precio_compra = 0
+            materia_prima.peso_grs = 0
             materia_prima.save()
             messages.success(
                 request,
@@ -117,3 +127,54 @@ def crear_proveedor(request):
         form = ProveedorForm()
 
     return render(request, 'acopio/proveedor_form.html', {'form': form})
+
+
+@roles_requeridos('ACOPIADOR', 'SOCIO_GERENTE')
+def editar_proveedor(request, pk):
+    proveedor = get_object_or_404(Proveedor, pk=pk, is_active=True)
+
+    if request.method == 'POST':
+        form = ProveedorForm(request.POST, instance=proveedor)
+        if form.is_valid():
+            form.save()
+            messages.success(request, f'Proveedor "{proveedor.nombre}" actualizado correctamente.')
+            return redirect('acopio:lista_proveedores')
+        else:
+            messages.error(request, 'Error al actualizar el proveedor. Verifique los datos.')
+    else:
+        form = ProveedorForm(instance=proveedor)
+
+    return render(request, 'acopio/proveedor_form.html', {'form': form})
+
+
+@roles_requeridos('ACOPIADOR', 'SOCIO_GERENTE')
+def editar_materia_prima(request, pk):
+    materia_prima = get_object_or_404(MateriaPrima, pk=pk, is_active=True)
+
+    if materia_prima.estado_calidad != EstadoCalidad.PENDIENTE:
+        messages.error(
+            request,
+            f'No se puede editar "{materia_prima.nombre}" porque ya no está en estado Pendiente.',
+        )
+        return redirect('acopio:lista_materias_primas')
+
+    if request.method == 'POST':
+        form = MateriaPrimaForm(request.POST, instance=materia_prima)
+        if form.is_valid():
+            materia_prima = form.save(commit=False)
+            materia_prima.stock_kilos = form.instance.stock_kilos
+            materia_prima.precio_compra = form.instance.precio_compra
+            materia_prima.peso_grs = form.instance.peso_grs
+            materia_prima.estado_calidad = form.instance.estado_calidad
+            materia_prima.save()
+            messages.success(
+                request,
+                f'Materia prima "{materia_prima.nombre}" actualizada correctamente.',
+            )
+            return redirect('acopio:lista_materias_primas')
+        else:
+            messages.error(request, 'Error al actualizar la materia prima. Verifique los datos.')
+    else:
+        form = MateriaPrimaForm(instance=materia_prima)
+
+    return render(request, 'acopio/materia_prima_form.html', {'form': form})

@@ -28,6 +28,10 @@ class CamposNumericosMixin:
         return telefono
 
 
+class FotoPerfilWidget(forms.ClearableFileInput):
+    template_name = 'widgets/clearable_file_input.html'
+
+
 class UsuarioForm(CamposNumericosMixin, UserCreationForm):
 
     class Meta:
@@ -49,7 +53,7 @@ class PerfilPropioForm(CamposNumericosMixin, forms.ModelForm):
             'email': forms.EmailInput(attrs={'class': 'form-control'}),
             'telefono': forms.TextInput(attrs={'class': 'form-control', **ATRIBUTOS_NUMERICOS}),
             'direccion': forms.TextInput(attrs={'class': 'form-control'}),
-            'foto_perfil': forms.ClearableFileInput(attrs={'class': 'form-control'}),
+            'foto_perfil': FotoPerfilWidget(attrs={'class': 'form-control'}),
         }
 
 
@@ -74,7 +78,7 @@ class PerfilSocioForm(CamposNumericosMixin, forms.ModelForm):
             'dni': forms.TextInput(attrs={'class': 'form-control', **ATRIBUTOS_NUMERICOS}),
             'telefono': forms.TextInput(attrs={'class': 'form-control', **ATRIBUTOS_NUMERICOS}),
             'direccion': forms.TextInput(attrs={'class': 'form-control'}),
-            'foto_perfil': forms.ClearableFileInput(attrs={'class': 'form-control'}),
+            'foto_perfil': FotoPerfilWidget(attrs={'class': 'form-control'}),
             'rol': forms.Select(attrs={'class': 'form-select'}),
         }
 

@@ -1,3 +1,4 @@
+
 {% extends "base.html" %}
 
 {% block title %}Tablero de Inventario - Sabor Andino{% endblock %}
@@ -9,8 +10,17 @@
 <p>Consulta de existencias de materias primas y productos terminados.</p>
 
 <div class="acciones-inventario" style="margin-bottom: 20px; display: flex; gap: 10px; flex-wrap: wrap;">
-    <a href="{% url 'crear_ajuste' %}" class="boton-ingresar" style="text-decoration: none; padding: 10px 20px; display: inline-block;">+ Registrar ajuste</a>
-    <a href="{% url 'lista_ajustes' %}" class="boton-secundario" style="text-decoration: none; padding: 10px 20px; display: inline-block;">Ver historial</a>
+    <a href="{% url 'crear_ajuste' %}" class="boton-ingresar" style="text-decoration: none; padding: 10px 20px; display: inline-block;">
+        + Registrar ajuste
+    </a>
+
+    <a href="{% url 'lista_ajustes' %}" class="boton-secundario" style="text-decoration: none; padding: 10px 20px; display: inline-block;">
+        Ver historial
+    </a>
+
+    <a href="{% url 'productos_desactivados' %}" class="boton-secundario" style="text-decoration: none; padding: 10px 20px; display: inline-block;">
+        Productos desactivados
+    </a>
 </div>
 
 <h2>Materias primas</h2>
@@ -52,6 +62,7 @@
                 <th>Línea</th>
                 <th>Presentación</th>
                 <th>Stock actual (unidades)</th>
+                <th>Acciones</th>
             </tr>
         </thead>
         <tbody>
@@ -61,10 +72,18 @@
                 <td>{{ producto.linea }}</td>
                 <td>{{ producto.presentacion }}</td>
                 <td>{{ producto.stock_actual }}</td>
+                <td>
+                    <form method="POST" action="{% url 'desactivar_producto' producto.id_producto %}" onsubmit="return confirm('¿Estás seguro de que deseas desactivar este producto?');">
+                        {% csrf_token %}
+                        <button type="submit" class="boton-secundario">
+                            Desactivar
+                        </button>
+                    </form>
+                </td>
             </tr>
             {% empty %}
             <tr>
-                <td colspan="4" class="celda-vacia">No hay productos cargados.</td>
+                <td colspan="5" class="celda-vacia">No hay productos cargados.</td>
             </tr>
             {% endfor %}
         </tbody>

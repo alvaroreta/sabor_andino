@@ -30,6 +30,7 @@
                     <th>Proveedor</th>
                     <th>Stock (Kg)</th>
                     <th>Estado Calidad</th>
+                    <th style="text-align: center;">Acciones</th>
                 </tr>
             </thead>
             <tbody>
@@ -40,6 +41,13 @@
                     <td>{{ mp.id_proveedor.nombre }}</td>
                     <td class="texto-destacado">{{ mp.stock_kilos }} kg</td>
                     <td>{{ mp.get_estado_calidad_display }}</td>
+                    <td style="text-align: center;">
+                        {% if mp.estado_calidad == 'PENDIENTE' %}
+                            <a href="{% url 'acopio:editar_materia_prima' mp.pk %}" class="btn-tabla">EDITAR</a>
+                        {% else %}
+                            <button type="button" class="btn-tabla" disabled title="Solo se permite editar en estado Pendiente">BLOQUEADO</button>
+                        {% endif %}
+                    </td>
                 </tr>
                 {% endfor %}
             </tbody>

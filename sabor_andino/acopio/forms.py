@@ -18,18 +18,16 @@ class ProveedorForm(forms.ModelForm):
 class MateriaPrimaForm(forms.ModelForm):
     class Meta:
         model = MateriaPrima
-        fields = ['id_proveedor', 'nombre', 'stock_kilos', 'descripcion', 'precio_compra', 'peso_grs']
+        fields = ['id_proveedor', 'nombre', 'descripcion']
         widgets = {
             'id_proveedor': forms.Select(attrs={'class': 'form-select'}),
             'nombre': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ej: Pimentón Dulce'}),
-            'stock_kilos': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01'}),
             'descripcion': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
-            'precio_compra': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01'}),
-            'peso_grs': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01'}),
         }
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        self.fields['id_proveedor'].empty_label = 'Seleccione una opción'
         self.fields['id_proveedor'].queryset = Proveedor.objects.filter(is_active=True)
 
 
@@ -67,7 +65,9 @@ class ComprobanteAcopioForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        self.fields['id_proveedor'].empty_label = 'Seleccione una opción'
         self.fields['id_proveedor'].queryset = Proveedor.objects.filter(is_active=True)
+        self.fields['materia_prima'].empty_label = 'Seleccione una opción'
         self.fields['materia_prima'].queryset = MateriaPrima.objects.filter(is_active=True)
 
     def clean(self):
@@ -81,8 +81,8 @@ class ComprobanteAcopioForm(forms.ModelForm):
         if tara is not None and tara < 0:
             self.add_error('tara', 'La tara no puede ser negativa.')
 
-        if kilos_brutos is not None and tara is not None and tara > kilos_brutos:
-            self.add_error('tara', 'La tara no puede ser mayor que los kilos brutos.')
+        if kilos_brutos is not None and tara is not None and tara >= kilos_brutos:
+            self.add_error('tara', 'La tara no puede ser mayor o igual que los kilos brutos.')
 
         return cleaned_data
 

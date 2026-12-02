@@ -1,3 +1,4 @@
+
 {% extends "base.html" %}
 
 {% block title %}Nuevo ajuste de stock - Sabor Andino{% endblock %}
@@ -5,11 +6,9 @@
 {% block content %}
 
 <h1>Registrar ajuste de stock</h1>
-
 <p>Complete los datos para registrar una entrada o salida de stock.</p>
 
 <form method="POST" class="formulario" id="form-ajuste">
-
     {% csrf_token %}
 
     {{ form.non_field_errors }}
@@ -50,7 +49,7 @@
     </div>
 
     <div class="campo-formulario">
-        <label for="{{ form.motivo.id_for_label }}">Motivo del ajuste</label>
+        <label for="{{ form.motivo.id_for_label }}">Motivo</label>
         {{ form.motivo }}
         {{ form.motivo.errors }}
     </div>
@@ -59,7 +58,6 @@
         <button type="submit" class="boton-ingresar">Registrar ajuste</button>
         <a href="{% url 'tablero_inventario' %}" class="boton-secundario">Cancelar</a>
     </div>
-
 </form>
 
 <script>
@@ -93,7 +91,10 @@ document.addEventListener('DOMContentLoaded', function () {
 
         stockActual.textContent = 'Consultando stock...';
 
-        const parametros = new URLSearchParams({ tipo: tipo, id: elementoId });
+        const parametros = new URLSearchParams({
+            tipo: tipo,
+            id: elementoId
+        });
 
         fetch(`${urlStock}?${parametros.toString()}`)
             .then(response => {
