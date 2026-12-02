@@ -61,10 +61,18 @@ class AjusteStockForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
 
         self.fields['id_materia_prima'].queryset = (
-            MateriaPrima.objects.filter(is_active=True)
+            MateriaPrima.objects.filter(
+                is_active=True,
+                estado_calidad__in=['PENDIENTE', 'APTA']
+            )
         )
+
         self.fields['id_producto'].queryset = (
-            Producto.objects.filter(is_active=True)
+            Producto.objects.filter(
+                is_active=True,
+                lote__is_active=True,
+                lote__estado_calidad='LIBERADO'
+            ).distinct()
         )
 
         if not self.is_bound:

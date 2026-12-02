@@ -10,17 +10,23 @@ from catalogo.models import Producto
 
 from .forms import AjusteStockForm
 from .models import AjusteStock
+from django.views.decorators.http import require_POST
 
 
 @roles_requeridos('ENC_DEPOSITO', 'SOCIO_GERENTE')
 def tablero_inventario(request):
     materias_primas = MateriaPrima.objects.filter(
-        is_active=True
-    ).select_related('id_proveedor').order_by('nombre')
+        is_active=True,
+        estado_calidad__in=['PENDIENTE', 'APTA']
+    ).select_related(
+        'id_proveedor'
+    ).order_by('nombre')
 
     productos = Producto.objects.filter(
-        is_active=True
-    ).order_by('nombre')
+        is_active=True,
+        lote__is_active=True,
+        lote__estado_calidad='LIBERADO'
+    ).distinct().order_by('nombre')
 
     return render(
         request,
@@ -140,7 +146,8 @@ def consultar_stock(request):
     if tipo == 'MATERIA_PRIMA':
         elemento = MateriaPrima.objects.filter(
             pk=elemento_id,
-            is_active=True
+            is_active=True,
+            estado_calidad__in=['PENDIENTE', 'APTA']
         ).first()
 
         if elemento is None:
@@ -157,8 +164,10 @@ def consultar_stock(request):
     if tipo == 'PRODUCTO':
         elemento = Producto.objects.filter(
             pk=elemento_id,
-            is_active=True
-        ).first()
+            is_active=True,
+            lote__is_active=True,
+            lote__estado_calidad='LIBERADO'
+        ).distinct().first()
 
         if elemento is None:
             return JsonResponse(
@@ -175,3 +184,64 @@ def consultar_stock(request):
         {'error': 'Tipo de elemento inválido'},
         status=400
     )
+
+@roles_requeridos('ENC_DEPOSITO', 'SOCIO_GERENTE')
+@require_POST
+def desactivar_producto(request, producto_id):
+    producto = Producto.objects.filter(
+        pk=producto_id,
+        is_active=True
+    ).first()
+
+    if producto is None:
+        messages.error(request, 'El producto no existe o ya está desactivado.')
+        return redirect('tablero_inventario')
+
+    producto.is_active = False
+    producto.save(update_fields=['is_active'])
+
+    messages.success(
+        request,
+        f'El producto "{producto.nombre}" fue desactivado correctamente.'
+    )
+
+    return redirect('tablero_inventario')
+
+
+@roles_requeridos('ENC_DEPOSITO', 'SOCIO_GERENTE')
+def productos_desactivados(request):
+    productos = Producto.objects.filter(
+        is_active=False
+    ).order_by('nombre')
+
+    return render(
+        request,
+        'inventario/productos_desactivados.html',
+        {'productos': productos}
+    )
+
+
+@roles_requeridos('ENC_DEPOSITO', 'SOCIO_GERENTE')
+@require_POST
+def reactivar_producto(request, producto_id):
+    producto = Producto.objects.filter(
+        pk=producto_id,
+        is_active=False
+    ).first()
+
+    if producto is None:
+        messages.error(
+            request,
+            'El producto no existe o ya está activo.'
+        )
+        return redirect('productos_desactivados')
+
+    producto.is_active = True
+    producto.save(update_fields=['is_active'])
+
+    messages.success(
+        request,
+        f'El producto "{producto.nombre}" fue reactivado correctamente.'
+    )
+
+    return redirect('productos_desactivados')

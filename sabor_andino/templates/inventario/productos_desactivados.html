@@ -1,0 +1,64 @@
+
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="contenedor-principal">
+
+    <h1>Productos desactivados</h1>
+
+    <p>
+        Aquí podés consultar los productos que fueron desactivados
+        y volver a habilitarlos cuando sea necesario.
+    </p>
+
+    <a href="{% url 'tablero_inventario' %}">
+        Volver al inventario
+    </a>
+
+    <br><br>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Producto</th>
+                <th>Línea</th>
+                <th>Presentación</th>
+                <th>Stock actual</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for producto in productos %}
+                <tr>
+                    <td>{{ producto.nombre }}</td>
+                    <td>{{ producto.linea }}</td>
+                    <td>{{ producto.presentacion }}</td>
+                    <td>{{ producto.stock_actual }}</td>
+                    <td>
+                        <form method="POST"
+                              action="{% url 'reactivar_producto' producto.id_producto %}"
+                              onsubmit="return confirm('¿Estás seguro de que deseas reactivar este producto?');">
+
+                            {% csrf_token %}
+
+                            <button type="submit">
+                                Reactivar
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+            {% empty %}
+                <tr>
+                    <td colspan="5">
+                        No hay productos desactivados.
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+</div>
+
+{% endblock %}
