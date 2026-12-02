@@ -1,13 +1,12 @@
 
 from django import forms
 
-from .models import AjusteStock
 from acopio.models import MateriaPrima
 from catalogo.models import Producto
+from .models import AjusteStock
 
 
 class AjusteStockForm(forms.ModelForm):
-
     TIPO_ELEMENTO = [
         ('MATERIA_PRIMA', 'Materia prima'),
         ('PRODUCTO', 'Producto terminado'),
@@ -16,39 +15,38 @@ class AjusteStockForm(forms.ModelForm):
     tipo_elemento = forms.ChoiceField(
         choices=TIPO_ELEMENTO,
         label='Tipo de elemento',
-        widget=forms.Select(attrs={'class': 'form-control'})
+        widget=forms.Select(attrs={'class': 'form-control'}),
     )
 
     id_materia_prima = forms.ModelChoiceField(
         queryset=MateriaPrima.objects.none(),
         required=False,
         label='Materia prima',
-        widget=forms.Select(attrs={'class': 'form-control'})
+        widget=forms.Select(attrs={'class': 'form-control'}),
     )
 
     id_producto = forms.ModelChoiceField(
         queryset=Producto.objects.none(),
         required=False,
         label='Producto terminado',
-        widget=forms.Select(attrs={'class': 'form-control'})
+        widget=forms.Select(attrs={'class': 'form-control'}),
     )
 
     class Meta:
         model = AjusteStock
         fields = [
+            'tipo_elemento',
             'id_materia_prima',
             'id_producto',
             'tipo_ajuste',
             'cantidad',
             'motivo',
         ]
-
         labels = {
             'tipo_ajuste': 'Tipo de ajuste',
             'cantidad': 'Cantidad',
             'motivo': 'Motivo del ajuste',
         }
-
         widgets = {
             'tipo_ajuste': forms.Select(attrs={'class': 'form-control'}),
             'cantidad': forms.NumberInput(attrs={
@@ -65,7 +63,6 @@ class AjusteStockForm(forms.ModelForm):
         self.fields['id_materia_prima'].queryset = (
             MateriaPrima.objects.filter(is_active=True)
         )
-
         self.fields['id_producto'].queryset = (
             Producto.objects.filter(is_active=True)
         )
@@ -106,7 +103,10 @@ class AjusteStockForm(forms.ModelForm):
                 )
 
         if cantidad is not None and cantidad <= 0:
-            self.add_error('cantidad', 'La cantidad debe ser mayor que cero.')
+            self.add_error(
+                'cantidad',
+                'La cantidad debe ser mayor que cero.'
+            )
 
         if tipo_elemento == 'PRODUCTO' and cantidad is not None:
             if cantidad != cantidad.to_integral_value():

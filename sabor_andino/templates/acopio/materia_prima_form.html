@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{% if form.instance.pk %}Editar{% else %}Nueva{% endif %} Materia Prima - Sabor Andino{% endblock %}
+
+{% block content %}
+{% if user.rol != 'ACOPIADOR' and user.rol != 'SOCIO_GERENTE' %}
+<div class="pantalla-error">
+    <p>Usted no tiene permisos para acceder a este módulo.</p>
+    <img src="{% static 'img/sabor_andino_logo.png' %}" alt="Sabor Andino" width="150" height="80">
+</div>
+{% endif %}
+
+{% if user.rol == 'ACOPIADOR' or user.rol == 'SOCIO_GERENTE' %}
+<h1>{% if form.instance.pk %}Editar Materia Prima{% else %}Registrar Nueva Materia Prima{% endif %}</h1>
+
+<div class="cont-prin">
+    <form method="post" class="formulario">
+        {% csrf_token %}
+        {{ form.as_p }}
+
+        <div class="acciones-formulario">
+            <button type="submit" class="boton-ingresar">{% if form.instance.pk %}Guardar cambios{% else %}Guardar Materia Prima{% endif %}</button>
+            <a href="{% url 'acopio:lista_materias_primas' %}" class="boton-secundario">Cancelar</a>
+        </div>
+    </form>
+</div>
+{% endif %}
+{% endblock %}

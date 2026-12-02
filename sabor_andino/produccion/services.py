@@ -1,0 +1,84 @@
+from django.core.exceptions import ValidationError
+from django.db import transaction
+
+from acopio.models import EstadoCalidad, MateriaPrima
+from .models import ConsumoInsumoLote, Lote
+
+ETAPAS = [
+    Lote.EtapaProceso.SECADO,
+    Lote.EtapaProceso.ESTACIONADO,
+    Lote.EtapaProceso.MOLIENDA,
+    Lote.EtapaProceso.MEZCLADO,
+    Lote.EtapaProceso.FRACCIONAMIENTO,
+    Lote.EtapaProceso.ENVASADO_ETIQUETADO,
+    Lote.EtapaProceso.FINALIZADO,
+]
+
+
+def siguiente_etapa(lote):
+    if lote.etapa_proceso == Lote.EtapaProceso.FINALIZADO:
+        return None
+    if not lote.etapa_proceso:
+        return ETAPAS[0]
+    if lote.etapa_proceso not in ETAPAS:
+        return ETAPAS[0]
+    indice = ETAPAS.index(lote.etapa_proceso)
+    if indice + 1 >= len(ETAPAS):
+        return None
+    return ETAPAS[indice + 1]
+
+
+@transaction.atomic
+def avanzar_etapa(lote_id):
+    lote = Lote.objects.select_for_update().get(pk=lote_id, is_active=True)
+    if lote.estado_calidad != Lote.EstadoCalidad.PENDIENTE:
+        raise ValidationError('No se puede avanzar un lote que ya fue evaluado por calidad.')
+
+    siguiente = siguiente_etapa(lote)
+    if not siguiente:
+        raise ValidationError('El lote ya está finalizado.')
+
+    lote.etapa_proceso = siguiente
+    lote.save(update_fields=['etapa_proceso'])
+    return lote
+
+
+@transaction.atomic
+def registrar_consumo(lote_id, materia_prima_id, cantidad):
+    lote = Lote.objects.select_for_update().get(pk=lote_id, is_active=True)
+    if not lote.admite_consumos:
+        raise ValidationError('Solo se pueden agregar insumos a lotes PENDIENTES.')
+
+    mp = MateriaPrima.objects.select_for_update().get(pk=materia_prima_id, is_active=True)
+    if mp.estado_calidad != EstadoCalidad.APTA:
+        raise ValidationError('La materia prima no está APTA.')
+    if cantidad <= 0:
+        raise ValidationError('La cantidad debe ser mayor a 0.')
+    if cantidad > mp.stock_kilos:
+        raise ValidationError(f'Stock insuficiente: disponible {mp.stock_kilos} kg.')
+
+    mp.stock_kilos -= cantidad
+    mp.save(update_fields=['stock_kilos'])
+
+    return ConsumoInsumoLote.objects.create(
+        id_lote=lote,
+        id_materia_prima=mp,
+        cantidad_utilizada_kg=cantidad,
+    )
+
+
+@transaction.atomic
+def anular_consumo(consumo_id):
+    consumo = ConsumoInsumoLote.objects.select_for_update().select_related(
+        'id_lote'
+    ).get(pk=consumo_id, is_active=True)
+
+    if not consumo.id_lote.admite_consumos:
+        raise ValidationError('No se pueden quitar insumos de un lote que ya no está PENDIENTE.')
+
+    mp = MateriaPrima.objects.select_for_update().get(pk=consumo.id_materia_prima_id)
+    mp.stock_kilos += consumo.cantidad_utilizada_kg
+    mp.save(update_fields=['stock_kilos'])
+
+    consumo.is_active = False
+    consumo.save(update_fields=['is_active'])

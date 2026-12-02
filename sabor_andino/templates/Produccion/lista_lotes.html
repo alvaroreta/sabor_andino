@@ -17,6 +17,8 @@
                     <th>Fecha</th>
                     <th>Hora</th>
                     <th>Cantidad</th>
+                    <th>Estado</th>
+                    <th>Etapa</th>
                     <th></th>
                 </tr>
             </thead>
@@ -24,17 +26,19 @@
                 {% for lote in lotes %}
                 <tr>
                     <td>{{ lote.id_lote }}</td>
-                    <td>{{ lote.id_producto }}</td>
+                    <td>{{ lote.id_producto|default:"Sin producto" }}</td>
                     <td>{{ lote.fecha_elaboracion|date:"d/m/Y" }}</td>
                     <td>{{ lote.hora_elaboracion|time:"H:i" }}</td>
                     <td>{{ lote.cantidad_producto }}</td>
+                    <td>{{ lote.get_estado_calidad_display }}</td>
+                    <td>{{ lote.get_etapa_proceso_display|default:"Sin iniciar" }}</td>
                     <td>
                         <a href="{% url 'produccion:detalle_lote' lote.id_lote %}" class="btn-tabla">Ver detalles</a>
                     </td>
                 </tr>
                 {% empty %}
                 <tr>
-                    <td colspan="6" class="celda-vacia">Todavía no hay lotes cargados.</td>
+                    <td colspan="8" class="celda-vacia">Todavía no hay lotes cargados.</td>
                 </tr>
                 {% endfor %}
             </tbody>

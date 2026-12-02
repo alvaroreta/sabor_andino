@@ -1,19 +1,18 @@
 
 {% extends "base.html" %}
 
-{% block title %}Inventario - Sabor Andino{% endblock %}
+{% block title %}Historial de ajustes - Sabor Andino{% endblock %}
 
 {% block content %}
 
-<h1>Inventario</h1>
+<h1>Historial de ajustes de stock</h1>
 
-<p>Gestión de ajustes de stock de materias primas y productos.</p>
+<p>Movimientos manuales registrados en el inventario.</p>
 
-<div class="acciones-inventario" style="margin-bottom: 20px;">
+<div class="acciones-inventario" style="margin-bottom: 20px; display: flex; gap: 10px; flex-wrap: wrap;">
     <a href="{% url 'crear_ajuste' %}" class="boton-ingresar" style="text-decoration: none; padding: 10px 20px; display: inline-block;">+ Registrar nuevo ajuste</a>
+    <a href="{% url 'tablero_inventario' %}" class="boton-secundario" style="text-decoration: none; padding: 10px 20px; display: inline-block;">Volver al tablero</a>
 </div>
-
-<h2>Historial de ajustes de stock</h2>
 
 <div class="tabla-responsive">
     <table class="tabla-estandar">

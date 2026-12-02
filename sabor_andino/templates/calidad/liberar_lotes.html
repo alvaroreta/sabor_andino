@@ -6,11 +6,36 @@
 <div>
     {% include 'calidad/_nav.html' %}
 
-    {% for message in messages %}
-        <p><strong>{{ message }}</strong></p>
-    {% endfor %}
-
     <h1>Control y Liberación de Lote</h1>
+
+    <h2>Lotes Pendientes de Evaluación</h2>
+
+    <div class="tabla-responsive">
+        <table class="tabla-estandar">
+            <thead>
+                <tr>
+                    <th>Lote</th>
+                    <th>Producto</th>
+                    <th>Cantidad</th>
+                    <th>Estado</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for lote in lotes_pendientes %}
+                <tr>
+                    <td>{{ lote.id_lote }}</td>
+                    <td>{{ lote.id_producto }}</td>
+                    <td>{{ lote.cantidad_producto }}</td>
+                    <td>{{ lote.get_estado_calidad_display }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4" class="celda-vacia">No hay lotes pendientes de evaluación en este momento.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
 
     <form method="post" class="formulario">
         {% csrf_token %}

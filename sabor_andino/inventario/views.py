@@ -1,14 +1,16 @@
 
-from django.shortcuts import render, redirect
 from django.contrib import messages
-from usuarios.decorators import roles_requeridos
 from django.db import transaction
+from django.http import JsonResponse
+from django.shortcuts import redirect, render
 
-from .models import AjusteStock
-from .forms import AjusteStockForm
+from usuarios.decorators import roles_requeridos
 from acopio.models import MateriaPrima
 from catalogo.models import Producto
-from django.http import JsonResponse
+
+from .forms import AjusteStockForm
+from .models import AjusteStock
+
 
 @roles_requeridos('ENC_DEPOSITO', 'SOCIO_GERENTE')
 def tablero_inventario(request):
@@ -29,12 +31,13 @@ def tablero_inventario(request):
         }
     )
 
+
 @roles_requeridos('ENC_DEPOSITO', 'SOCIO_GERENTE')
 def lista_ajustes(request):
     ajustes = AjusteStock.objects.filter(is_active=True).select_related(
         'id_usuario',
         'id_materia_prima',
-        'id_producto'
+        'id_producto',
     ).order_by('-fecha')
 
     return render(
@@ -69,11 +72,10 @@ def crear_ajuste(request):
                                 'cantidad',
                                 'No hay suficiente stock de materia prima.'
                             )
-                            return render(
-                                request,
-                                'inventario/crear_ajuste.html',
-                                {'form': form}
-                            )
+                            return render(request, 'inventario/crear_ajuste.html', {
+                                'form': form,
+                                'stock_actual': None,
+                            })
 
                         materia_prima.stock_kilos -= cantidad
 
@@ -94,11 +96,10 @@ def crear_ajuste(request):
                                 'cantidad',
                                 'No hay suficiente stock del producto.'
                             )
-                            return render(
-                                request,
-                                'inventario/crear_ajuste.html',
-                                {'form': form}
-                            )
+                            return render(request, 'inventario/crear_ajuste.html', {
+                                'form': form,
+                                'stock_actual': None,
+                            })
 
                         producto.stock_actual -= cantidad_entera
 
@@ -115,16 +116,15 @@ def crear_ajuste(request):
     else:
         form = AjusteStockForm()
 
-    stock_actual = None
-
     return render(
         request,
         'inventario/crear_ajuste.html',
         {
             'form': form,
-            'stock_actual': stock_actual,
+            'stock_actual': None,
         }
     )
+
 
 @roles_requeridos('ENC_DEPOSITO', 'SOCIO_GERENTE')
 def consultar_stock(request):
@@ -132,7 +132,10 @@ def consultar_stock(request):
     elemento_id = request.GET.get('id')
 
     if not elemento_id:
-        return JsonResponse({'error': 'Elemento no seleccionado'}, status=400)
+        return JsonResponse(
+            {'error': 'Elemento no seleccionado'},
+            status=400
+        )
 
     if tipo == 'MATERIA_PRIMA':
         elemento = MateriaPrima.objects.filter(
@@ -141,25 +144,34 @@ def consultar_stock(request):
         ).first()
 
         if elemento is None:
-            return JsonResponse({'error': 'Materia prima no encontrada'}, status=404)
+            return JsonResponse(
+                {'error': 'Materia prima no encontrada'},
+                status=404
+            )
 
         return JsonResponse({
             'stock': str(elemento.stock_kilos),
             'unidad': 'kg'
         })
 
-    elif tipo == 'PRODUCTO':
+    if tipo == 'PRODUCTO':
         elemento = Producto.objects.filter(
             pk=elemento_id,
             is_active=True
         ).first()
 
         if elemento is None:
-            return JsonResponse({'error': 'Producto no encontrado'}, status=404)
+            return JsonResponse(
+                {'error': 'Producto no encontrado'},
+                status=404
+            )
 
         return JsonResponse({
             'stock': elemento.stock_actual,
             'unidad': 'unidades'
         })
 
-    return JsonResponse({'error': 'Tipo de elemento inválido'}, status=400)
+    return JsonResponse(
+        {'error': 'Tipo de elemento inválido'},
+        status=400
+    )

@@ -9,16 +9,9 @@
 
 <p>Consulta de existencias de materias primas y productos terminados.</p>
 
-<div class="acciones-inventario" style="margin-bottom: 20px;">
-    <a href="{% url 'crear_ajuste' %}" class="boton-ingresar"
-       style="text-decoration: none; padding: 10px 20px; display: inline-block;">
-        + Registrar ajuste
-    </a>
-
-    <a href="{% url 'lista_ajustes' %}" class="boton-secundario"
-       style="text-decoration: none; padding: 10px 20px; display: inline-block;">
-        Ver historial
-    </a>
+<div class="acciones-inventario" style="margin-bottom: 20px; display: flex; gap: 10px; flex-wrap: wrap;">
+    <a href="{% url 'crear_ajuste' %}" class="boton-ingresar" style="text-decoration: none; padding: 10px 20px; display: inline-block;">+ Registrar ajuste</a>
+    <a href="{% url 'lista_ajustes' %}" class="boton-secundario" style="text-decoration: none; padding: 10px 20px; display: inline-block;">Ver historial</a>
 </div>
 
 <h2>Materias primas</h2>
@@ -43,9 +36,7 @@
             </tr>
             {% empty %}
             <tr>
-                <td colspan="4" class="celda-vacia">
-                    No hay materias primas cargadas.
-                </td>
+                <td colspan="4" class="celda-vacia">No hay materias primas cargadas.</td>
             </tr>
             {% endfor %}
         </tbody>
@@ -74,9 +65,7 @@
             </tr>
             {% empty %}
             <tr>
-                <td colspan="4" class="celda-vacia">
-                    No hay productos cargados.
-                </td>
+                <td colspan="4" class="celda-vacia">No hay productos cargados.</td>
             </tr>
             {% endfor %}
         </tbody>

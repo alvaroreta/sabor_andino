@@ -56,14 +56,28 @@ def control_materia_prima(request):
 
 @rol_calidad_requerido
 def liberar_lote(request):
+    lotes_pendientes = Lote.objects.filter(
+        is_active=True,
+        estado_calidad=Lote.EstadoCalidad.PENDIENTE,
+        etapa_proceso=Lote.EtapaProceso.FINALIZADO,
+        id_producto__isnull=False,
+    ).select_related('id_producto')
+
     if request.method == 'POST':
         form = LiberacionLoteForm(request.POST)
         if form.is_valid():
             with transaction.atomic():
                 lote = Lote.objects.select_for_update().get(pk=form.cleaned_data['id_lote'].pk)
-                if lote.estado_calidad != Lote.EstadoCalidad.PENDIENTE:
-                    form.add_error('id_lote', 'El lote ya fue evaluado.')
-                    return render(request, 'calidad/liberar_lotes.html', {'form': form})
+                if (
+                    lote.estado_calidad != Lote.EstadoCalidad.PENDIENTE
+                    or lote.etapa_proceso != Lote.EtapaProceso.FINALIZADO
+                    or not lote.id_producto_id
+                ):
+                    form.add_error('id_lote', 'El lote no está listo para evaluación.')
+                    return render(request, 'calidad/liberar_lotes.html', {
+                        'form': form,
+                        'lotes_pendientes': lotes_pendientes,
+                    })
 
                 planilla = form.save(commit=False)
                 planilla.id_usuario = request.user
@@ -83,7 +97,10 @@ def liberar_lote(request):
     else:
         form = LiberacionLoteForm()
 
-    return render(request, 'calidad/liberar_lotes.html', {'form': form})
+    return render(request, 'calidad/liberar_lotes.html', {
+        'form': form,
+        'lotes_pendientes': lotes_pendientes,
+    })
 
 
 @rol_calidad_requerido

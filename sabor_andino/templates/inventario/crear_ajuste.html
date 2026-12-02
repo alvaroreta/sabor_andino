@@ -54,8 +54,10 @@
         {{ form.motivo.errors }}
     </div>
 
-    <button type="submit">Registrar ajuste</button>
-    <a href="{% url 'tablero_inventario' %}">Cancelar</a>
+    <div class="acciones-formulario">
+        <button type="submit" class="boton-ingresar">Registrar ajuste</button>
+        <a href="{% url 'tablero_inventario' %}" class="boton-secundario">Cancelar</a>
+    </div>
 </form>
 
 <script>
@@ -63,12 +65,14 @@ document.addEventListener('DOMContentLoaded', function () {
     const tipoElemento = document.getElementById('id_tipo_elemento');
     const materiaPrima = document.getElementById('id_id_materia_prima');
     const producto = document.getElementById('id_id_producto');
-
     const campoMateriaPrima = document.getElementById('campo-materia-prima');
     const campoProducto = document.getElementById('campo-producto');
     const stockActual = document.getElementById('stock-actual');
-
     const urlStock = "{% url 'consultar_stock' %}";
+
+    if (!tipoElemento || !materiaPrima || !producto || !stockActual) {
+        return;
+    }
 
     function actualizarStock() {
         const tipo = tipoElemento.value;

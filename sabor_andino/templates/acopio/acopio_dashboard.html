@@ -14,9 +14,12 @@
 {% if user.rol == 'ACOPIADOR' or user.rol == 'SOCIO_GERENTE' %}
 <h1>Gestión de Acopio (Cachi)</h1>
 
-<div style="margin-bottom: 20px;">
+<div style="margin-bottom: 20px; display: flex; gap: 10px; flex-wrap: wrap;">
     <a href="{% url 'acopio:carga_acopio' %}" class="boton-ingresar" style="text-decoration: none; padding: 10px 20px; display: inline-block;">+ Cargar Nuevo Pesaje</a>
     <a href="{% url 'acopio:lista_proveedores' %}" class="boton-ingresar" style="text-decoration: none; padding: 10px 20px; display: inline-block; background-color: #4a5568;">Ver Proveedores</a>
+    <a href="{% url 'acopio:crear_proveedor' %}" class="boton-ingresar" style="text-decoration: none; padding: 10px 20px; display: inline-block; background-color: #2d3748;">+ Nuevo Proveedor</a>
+    <a href="{% url 'acopio:lista_materias_primas' %}" class="boton-ingresar" style="text-decoration: none; padding: 10px 20px; display: inline-block; background-color: #2b6cb0;">Ver Materias Primas</a>
+    <a href="{% url 'acopio:crear_materia_prima' %}" class="boton-ingresar" style="text-decoration: none; padding: 10px 20px; display: inline-block; background-color: #3182ce;">+ Nueva Materia Prima</a>
 </div>
 
 <div class="cont-prin">
@@ -28,6 +31,7 @@
                 <tr>
                     <th>N° Comprobante</th>
                     <th>Proveedor</th>
+                    <th>Materia Prima</th>
                     <th>Fecha</th>
                     <th>Bruto (Kg)</th>
                     <th>Tara (Kg)</th>
@@ -40,6 +44,13 @@
                 <tr>
                     <td><strong>ACO-{{ c.id_comprobante_acopio|stringformat:"05d" }}</strong></td>
                     <td>{{ c.id_proveedor.nombre }}</td>
+                    <td>
+                        {% for detalle in c.detalles.all %}
+                            {{ detalle.id_materia_prima.nombre }}{% if not forloop.last %}, {% endif %}
+                        {% empty %}
+                            Sin asignar
+                        {% endfor %}
+                    </td>
                     <td>{{ c.fecha_emision|date:"d/m/Y" }}</td>
                     <td>{{ c.kilos_brutos }}</td>
                     <td>{{ c.tara }}</td>

@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Materias Primas - Sabor Andino{% endblock %}
+
+{% block content %}
+{% if user.rol != 'ACOPIADOR' and user.rol != 'SOCIO_GERENTE' %}
+<div class="pantalla-error">
+    <p>Usted no tiene permisos para acceder a este módulo.</p>
+    <img src="{% static 'img/sabor_andino_logo.png' %}" alt="Sabor Andino" width="150" height="80">
+</div>
+{% endif %}
+
+{% if user.rol == 'ACOPIADOR' or user.rol == 'SOCIO_GERENTE' %}
+<h1>Materias Primas Registradas</h1>
+
+<div style="margin-bottom: 20px; display: flex; gap: 10px; flex-wrap: wrap;">
+    <a href="{% url 'acopio:crear_materia_prima' %}" class="boton-ingresar" style="text-decoration: none; padding: 10px 20px; display: inline-block;">+ Cargar Nueva Materia Prima</a>
+    <a href="{% url 'acopio:acopio_dashboard' %}" class="boton-ingresar" style="text-decoration: none; padding: 10px 20px; display: inline-block; background-color: #4a5568;">Volver a Acopio</a>
+</div>
+
+<div class="cont-prin">
+    {% if materias_primas %}
+    <div class="tabla-responsive">
+        <table class="tabla-estandar">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Materia Prima</th>
+                    <th>Proveedor</th>
+                    <th>Stock (Kg)</th>
+                    <th>Estado Calidad</th>
+                    <th style="text-align: center;">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for mp in materias_primas %}
+                <tr>
+                    <td>{{ mp.id_materia_prima }}</td>
+                    <td><strong>{{ mp.nombre }}</strong></td>
+                    <td>{{ mp.id_proveedor.nombre }}</td>
+                    <td class="texto-destacado">{{ mp.stock_kilos }} kg</td>
+                    <td>{{ mp.get_estado_calidad_display }}</td>
+                    <td style="text-align: center;">
+                        {% if mp.estado_calidad == 'PENDIENTE' %}
+                            <a href="{% url 'acopio:editar_materia_prima' mp.pk %}" class="btn-tabla">EDITAR</a>
+                        {% else %}
+                            <button type="button" class="btn-tabla" disabled title="Solo se permite editar en estado Pendiente">BLOQUEADO</button>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p>No hay materias primas registradas.</p>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block title %}{% if es_ajeno %}Editar perfil de {{ perfil_usuario.first_name }} {{ perfil_usuario.last_name }}{% else %}Editar mi perfil{% endif %} - Sabor Andino{% endblock %}
+
+{% block content %}
+{% if es_ajeno %}
+<a href="{% url 'usuarios:detalle' perfil_usuario.pk %}" class="enlace-volver">← Volver al perfil</a>
+<h1>Editar perfil de {{ perfil_usuario.first_name }} {{ perfil_usuario.last_name }}</h1>
+{% else %}
+<a href="{% url 'perfil' %}" class="enlace-volver">← Volver a mi perfil</a>
+<h1>Editar mi perfil</h1>
+{% if perfil_limitado %}
+<p>Podés modificar tu email, foto, teléfono y dirección. El nombre, apellido, DNI y rol solo los puede cambiar el Socio Gerente.</p>
+{% endif %}
+{% endif %}
+
+<form method="post" enctype="multipart/form-data" class="formulario">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <div class="acciones-formulario">
+        <button type="submit" class="boton-ingresar">Guardar cambios</button>
+        <a href="{% if es_ajeno %}{% url 'usuarios:detalle' perfil_usuario.pk %}{% else %}{% url 'perfil' %}{% endif %}" class="boton-secundario">Cancelar</a>
+    </div>
+</form>
+{% endblock %}
