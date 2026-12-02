@@ -28,7 +28,8 @@
                 <a href="{% url 'perfil' %}" class="{% if request.resolver_match.url_name == 'perfil' %}activo{% endif %}">Mi perfil</a>
 
                 {% if user.rol == 'SOCIO_GERENTE' %}
-                <a href="{% url 'usuarios:lista' %}" class="{% if request.resolver_match.namespace == 'usuarios' %}activo{% endif %}">Gestión de Usuarios</a>
+                <a href="{% url 'usuarios:panel' %}" class="{% if request.resolver_match.url_name == 'panel' %}activo{% endif %}">Panel general</a>
+                <a href="{% url 'usuarios:lista' %}" class="{% if request.resolver_match.namespace == 'usuarios' and request.resolver_match.url_name != 'panel' %}activo{% endif %}">Gestión de Usuarios</a>
                 <a href="{% url 'catalogo:lista' %}" class="{% if request.resolver_match.namespace == 'catalogo' %}activo{% endif %}">Catálogo y Precios</a>
                 {% endif %}
 

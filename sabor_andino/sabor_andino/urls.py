@@ -19,8 +19,17 @@ from django.conf.urls.static import static
 from django.contrib import admin
 from django.contrib.auth import views as auth_views
 from django.shortcuts import redirect
-from django.urls import include, path
+from django.urls import include, path, reverse
 from usuarios.views import editar_perfil as editar_perfil_view, perfil as perfil_view
+
+
+class LoginView(auth_views.LoginView):
+    redirect_authenticated_user = True
+
+    def get_success_url(self):
+        if self.request.user.rol == 'SOCIO_GERENTE':
+            return reverse('usuarios:panel')
+        return super().get_success_url()
 
 
 def inicio(request):
@@ -30,7 +39,7 @@ def inicio(request):
 
 urlpatterns = [
     path('', inicio, name='inicio'),
-    path('login/', auth_views.LoginView.as_view(redirect_authenticated_user=True), name='login'),
+    path('login/', LoginView.as_view(), name='login'),
     path('logout/', auth_views.LogoutView.as_view(), name='logout'),
     path('perfil/editar/', editar_perfil_view, name='editar_perfil'),
     path('perfil/', perfil_view, name='perfil'),

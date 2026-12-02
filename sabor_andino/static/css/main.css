@@ -585,3 +585,42 @@ body {
     box-shadow: 0 6px 14px rgba(207, 84, 8, 0.22);
     transform: translateY(-1px);
 }
+.panel-subtitulo {
+    color: #7a726c;
+    margin-bottom: 8px;
+}
+
+.panel-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+    margin-top: 20px;
+}
+
+.panel-card {
+    background-color: #ffffff;
+    border-radius: 12px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+}
+
+.panel-titulo {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #7a726c;
+}
+
+.panel-numero {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #262220;
+}
+
+.panel-detalle {
+    font-size: 0.8rem;
+    color: #7a726c;
+}
