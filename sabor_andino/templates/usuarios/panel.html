@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}Panel general - Sabor Andino{% endblock %}
+
+{% block content %}
+<h1>Panel general</h1>
+<p class="panel-subtitulo">Resumen del sistema al {% now "d/m/Y H:i" %}</p>
+
+<div class="panel-grid">
+
+    <div class="panel-card">
+        <span class="panel-titulo">Materia prima</span>
+        <span class="panel-numero">{{ total_materias }}</span>
+        <span class="panel-detalle">{{ kilos_materia_prima }} kg en stock</span>
+        <span class="panel-detalle">{{ materias_pendientes }} pendientes de calidad</span>
+    </div>
+
+    <div class="panel-card">
+        <span class="panel-titulo">Productos</span>
+        <span class="panel-numero">{{ total_productos }}</span>
+        <span class="panel-detalle">{{ unidades_stock }} unidades en stock</span>
+        <span class="panel-detalle">{{ productos_sin_stock }} sin stock</span>
+    </div>
+
+    <div class="panel-card">
+        <span class="panel-titulo">Usuarios</span>
+        <span class="panel-numero">{{ total_usuarios }}</span>
+        {% for fila in usuarios_por_rol %}
+        <span class="panel-detalle">{{ fila.label }}: {{ fila.total }}</span>
+        {% endfor %}
+    </div>
+
+    <div class="panel-card">
+        <span class="panel-titulo">Procesos</span>
+        <span class="panel-numero">{{ total_lotes }}</span>
+        <span class="panel-detalle">{{ procesos_activos }} activos · {{ procesos_finalizados }} finalizados</span>
+        <span class="panel-detalle">{{ lotes_por_liberar }} por liberar en calidad</span>
+    </div>
+
+    <div class="panel-card">
+        <span class="panel-titulo">Acopios del mes</span>
+        <span class="panel-numero">{{ acopios_mes }}</span>
+        <span class="panel-detalle">comprobantes emitidos</span>
+    </div>
+
+</div>
+{% endblock %}
