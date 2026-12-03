@@ -18,14 +18,14 @@ class ProduccionForm(forms.ModelForm):
         widgets = {
             'fecha_elaboracion': forms.DateInput(attrs={'type': 'date'}),
             'hora_elaboracion': forms.TimeInput(attrs={'type': 'time'}),
-            'cantidad_producto': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01', 'min': '0.01'}),
+            'cantidad_producto': forms.NumberInput(attrs={'class': 'form-control', 'step': '1', 'min': '1'}),
         }
 
 
 class ConsumoInsumoLoteForm(forms.ModelForm):
     class Meta:
         model = ConsumoInsumoLote
-        fields = ['id_materia_prima', 'cantidad_utilizada_kg']
+        fields = ['id_detalle_acopio', 'cantidad_utilizada_kg']
         widgets = {
             'cantidad_utilizada_kg': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01', 'min': '0.01'}),
         }

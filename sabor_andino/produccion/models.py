@@ -30,11 +30,9 @@ class Lote(models.Model):
     )
     fecha_elaboracion = models.DateField()
     hora_elaboracion = models.TimeField()
-    cantidad_producto = models.DecimalField(
-        'Cantidad',
-        max_digits=10,
-        decimal_places=2,
-        validators=[MinValueValidator(Decimal('0.01'))],
+    cantidad_producto = models.PositiveIntegerField(
+        'Cantidad de unidades',
+        validators=[MinValueValidator(1)],
     )
     estado_calidad = models.CharField(
         'Estado de calidad',

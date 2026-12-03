@@ -100,7 +100,7 @@ def liberar_lote(request):
 
                 if planilla.resultado == PlanillaCalidad.Resultado.LIBERADO:
                     producto = Producto.objects.select_for_update().get(pk=lote.id_producto_id)
-                    producto.stock_actual += int(lote.cantidad_producto)
+                    producto.stock_actual += lote.cantidad_producto
                     producto.save(update_fields=['stock_actual'])
 
             messages.success(request, 'Evaluación de lote registrada correctamente.')
