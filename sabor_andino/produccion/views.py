@@ -81,7 +81,7 @@ def detalle_lote(request, id_lote):
             try:
                 services.registrar_consumo(
                     lote.pk,
-                    form.cleaned_data['id_materia_prima'].pk,
+                    form.cleaned_data['id_detalle_acopio'].pk,
                     form.cleaned_data['cantidad_utilizada_kg'],
                 )
             except ValidationError as error:
@@ -103,7 +103,7 @@ def detalle_lote(request, id_lote):
     consumos = ConsumoInsumoLote.objects.filter(
         id_lote=lote,
         is_active=True,
-    ).select_related('id_materia_prima')
+    ).select_related('id_materia_prima', 'id_detalle_acopio')
 
     return render(request, 'Produccion/detalle_lote.html', {
         'lote': lote,

@@ -1,6 +1,6 @@
 from django import forms
 from .models import PlanillaCalidad
-from acopio.models import DetalleAcopio
+from acopio.models import DetalleAcopio, EstadoCalidad
 from produccion.models import Lote
 
 
@@ -34,7 +34,7 @@ class ControlMateriaPrimaForm(forms.ModelForm):
         self.fields['id_detalle_acopio'].empty_label = "Seleccione una opción"
         self.fields['id_detalle_acopio'].queryset = DetalleAcopio.objects.filter(
             is_active=True,
-            id_materia_prima__estado_calidad='PENDIENTE',
+            estado_calidad=EstadoCalidad.PENDIENTE,
         ).select_related(
             'id_materia_prima',
             'id_comprobante_acopio',

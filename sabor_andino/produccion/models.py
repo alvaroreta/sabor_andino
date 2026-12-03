@@ -71,6 +71,13 @@ class ConsumoInsumoLote(models.Model):
         on_delete=models.CASCADE,
         db_column='id_materia_prima',
     )
+    id_detalle_acopio = models.ForeignKey(
+        'acopio.DetalleAcopio',
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        verbose_name='Detalle de acopio',
+    )
     cantidad_utilizada_kg = models.DecimalField(
         'Cantidad utilizada (kg)',
         max_digits=10,

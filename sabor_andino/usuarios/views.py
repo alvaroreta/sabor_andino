@@ -5,7 +5,7 @@ from django.db.models import Count, Sum
 from django.shortcuts import get_object_or_404, render, redirect
 from django.utils import timezone
 from django.views.decorators.http import require_POST
-from acopio.models import ComprobanteAcopio, EstadoCalidad as EstadoMateriaPrima, MateriaPrima
+from acopio.models import ComprobanteAcopio, DetalleAcopio, EstadoCalidad, MateriaPrima
 from catalogo.models import Producto
 from produccion.models import Lote
 from .forms import PerfilPropioForm, PerfilSocioForm, PerfilSocioPropioForm, UsuarioForm
@@ -121,8 +121,9 @@ def panel(request):
     contexto = {
         'total_materias': materias.count(),
         'kilos_materia_prima': materias.aggregate(total=Sum('stock_kilos'))['total'] or 0,
-        'materias_pendientes': materias.filter(
-            estado_calidad=EstadoMateriaPrima.PENDIENTE
+        'materias_pendientes': DetalleAcopio.objects.filter(
+            is_active=True,
+            estado_calidad=EstadoCalidad.PENDIENTE,
         ).count(),
         'total_productos': productos.count(),
         'unidades_stock': productos.aggregate(total=Sum('stock_actual'))['total'] or 0,
