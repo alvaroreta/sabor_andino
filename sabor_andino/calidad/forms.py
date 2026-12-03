@@ -40,7 +40,6 @@ class ControlMateriaPrimaForm(forms.ModelForm):
         self.fields['resultado'].choices = [
             ('APROBADO', 'Aprobado'),
             ('RECHAZADO', 'Rechazado'),
-            ('PENDIENTE', 'Pendiente'),
         ]
 
 class LiberacionLoteForm(forms.ModelForm):
