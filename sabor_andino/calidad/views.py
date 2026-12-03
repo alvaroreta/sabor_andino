@@ -26,6 +26,16 @@ def rol_calidad_requerido(view):
     return wrapper
 
 
+def rol_liberacion_requerido(view):
+    @login_required
+    @wraps(view)
+    def wrapper(request, *args, **kwargs):
+        if request.user.rol not in ROLES_LIBERACION:
+            raise PermissionDenied
+        return view(request, *args, **kwargs)
+    return wrapper
+
+
 @rol_calidad_requerido
 def control_materia_prima(request):
     if request.method == 'POST':
@@ -55,7 +65,7 @@ def control_materia_prima(request):
     return render(request, 'calidad/control_mp.html', {'form': form})
 
 
-@rol_calidad_requerido
+@rol_liberacion_requerido
 def liberar_lote(request):
     lotes_pendientes = Lote.objects.filter(
         is_active=True,
