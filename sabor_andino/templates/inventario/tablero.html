@@ -25,12 +25,22 @@
 
 <h2>Materias primas</h2>
 
+<p>
+    <strong>Kilos por estado:</strong>
+    Pendiente: {{ resumen.pendiente|default:"0.00"|floatformat:2 }} kg |
+    Apta: {{ resumen.apta|default:"0.00"|floatformat:2 }} kg |
+    Rechazada: {{ resumen.rechazada|default:"0.00"|floatformat:2 }} kg
+</p>
+
 <div class="tabla-responsive">
     <table class="tabla-estandar">
         <thead>
             <tr>
                 <th>Materia prima</th>
                 <th>Stock actual (kg)</th>
+                <th>Pendiente (kg)</th>
+                <th>Apta (kg)</th>
+                <th>Rechazada (kg)</th>
                 <th>Ingresos</th>
             </tr>
         </thead>
@@ -39,6 +49,9 @@
             <tr>
                 <td>{{ materia.nombre }}</td>
                 <td>{{ materia.stock_kilos }}</td>
+                <td>{{ materia.kg_pendiente|default:"0.00"|floatformat:2 }}</td>
+                <td>{{ materia.kg_apta|default:"0.00"|floatformat:2 }}</td>
+                <td>{{ materia.kg_rechazada|default:"0.00"|floatformat:2 }}</td>
                 <td>
                     {% for detalle in materia.detalles_acopio.all %}
                         {{ detalle.id_comprobante_acopio }}: {{ detalle.get_estado_calidad_display }}
@@ -50,7 +63,7 @@
             </tr>
             {% empty %}
             <tr>
-                <td colspan="3" class="celda-vacia">No hay materias primas cargadas.</td>
+                <td colspan="6" class="celda-vacia">No hay materias primas cargadas.</td>
             </tr>
             {% endfor %}
         </tbody>

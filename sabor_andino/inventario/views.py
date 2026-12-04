@@ -1,11 +1,12 @@
 
 from django.contrib import messages
 from django.db import transaction
+from django.db.models import Q, Sum
 from django.http import JsonResponse
 from django.shortcuts import redirect, render
 
 from usuarios.decorators import roles_requeridos
-from acopio.models import DetalleAcopio, MateriaPrima
+from acopio.models import DetalleAcopio, EstadoCalidad, MateriaPrima
 from catalogo.models import Producto
 
 from .forms import AjusteStockForm
@@ -17,7 +18,47 @@ from django.views.decorators.http import require_POST
 def tablero_inventario(request):
     materias_primas = MateriaPrima.objects.filter(
         is_active=True
+    ).annotate(
+        kg_pendiente=Sum(
+            'detalles_acopio__kilos_disponibles',
+            filter=Q(
+                detalles_acopio__is_active=True,
+                detalles_acopio__estado_calidad=EstadoCalidad.PENDIENTE,
+            ),
+        ),
+        kg_apta=Sum(
+            'detalles_acopio__kilos_disponibles',
+            filter=Q(
+                detalles_acopio__is_active=True,
+                detalles_acopio__estado_calidad=EstadoCalidad.APTA,
+            ),
+        ),
+        kg_rechazada=Sum(
+            'detalles_acopio__kilos_disponibles',
+            filter=Q(
+                detalles_acopio__is_active=True,
+                detalles_acopio__estado_calidad=EstadoCalidad.RECHAZADA,
+            ),
+        ),
     ).prefetch_related('detalles_acopio').order_by('nombre')
+
+    resumen = DetalleAcopio.objects.filter(
+        is_active=True,
+        id_materia_prima__is_active=True,
+    ).aggregate(
+        pendiente=Sum(
+            'kilos_disponibles',
+            filter=Q(estado_calidad=EstadoCalidad.PENDIENTE),
+        ),
+        apta=Sum(
+            'kilos_disponibles',
+            filter=Q(estado_calidad=EstadoCalidad.APTA),
+        ),
+        rechazada=Sum(
+            'kilos_disponibles',
+            filter=Q(estado_calidad=EstadoCalidad.RECHAZADA),
+        ),
+    )
 
     productos = Producto.objects.filter(
         is_active=True,
@@ -30,6 +71,7 @@ def tablero_inventario(request):
         'inventario/tablero.html',
         {
             'materias_primas': materias_primas,
+            'resumen': resumen,
             'productos': productos,
         }
     )
