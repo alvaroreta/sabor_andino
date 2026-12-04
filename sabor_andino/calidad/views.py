@@ -2,7 +2,6 @@ from functools import wraps
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.core.exceptions import PermissionDenied
 from django.db import transaction
 from django.shortcuts import redirect, render
 
@@ -21,7 +20,7 @@ def rol_calidad_requerido(view):
     @wraps(view)
     def wrapper(request, *args, **kwargs):
         if request.user.rol not in ROLES_CALIDAD:
-            raise PermissionDenied
+            return render(request, '403.html', status=403)
         return view(request, *args, **kwargs)
     return wrapper
 
@@ -31,7 +30,7 @@ def rol_liberacion_requerido(view):
     @wraps(view)
     def wrapper(request, *args, **kwargs):
         if request.user.rol not in ROLES_LIBERACION:
-            raise PermissionDenied
+            return render(request, '403.html', status=403)
         return view(request, *args, **kwargs)
     return wrapper
 

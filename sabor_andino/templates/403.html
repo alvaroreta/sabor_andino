@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Acceso denegado - Sabor Andino{% endblock %}
+
+{% block content %}
+<div class="pantalla-error">
+    <p>No tenés permisos para acceder a esta sección.</p>
+    <img src="{% static 'img/sabor_andino_logo.png' %}" alt="Sabor Andino" width="150" height="80">
+    {% if user.is_authenticated %}
+        <a href="{% url 'perfil' %}" class="boton-ingresar">Volver a mi perfil</a>
+    {% else %}
+        <a href="{% url 'login' %}" class="boton-ingresar">Iniciar sesión</a>
+    {% endif %}
+</div>
+{% endblock %}

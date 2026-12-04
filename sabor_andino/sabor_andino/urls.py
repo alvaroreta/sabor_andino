@@ -51,3 +51,5 @@ urlpatterns = [
     path('produccion/', include('produccion.urls')),
     path('catalogo/', include('catalogo.urls')),
 ]+ static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+
+handler403 = 'sabor_andino.views.error_403'

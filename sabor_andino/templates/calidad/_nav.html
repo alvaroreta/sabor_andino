@@ -1,5 +1,7 @@
 <nav class="nav-calidad">
     <a href="{% url 'calidad:control_mp' %}" class="{% if request.resolver_match.url_name == 'control_mp' %}activo{% endif %}">Control Materia Prima</a>
-    <a href="{% url 'calidad:liberar_lote' %}" class="{% if request.resolver_match.url_name == 'liberar_lote' %}activo{% endif %}">Liberación de Lotes</a>
+    {% if user.rol == 'RESP_CALIDAD' or user.rol == 'SOCIO_GERENTE' %}
+        <a href="{% url 'calidad:liberar_lote' %}" class="{% if request.resolver_match.url_name == 'liberar_lote' %}activo{% endif %}">Liberaci��n de Lotes</a>
+    {% endif %}
     <a href="{% url 'calidad:historial' %}" class="{% if request.resolver_match.url_name == 'historial' %}activo{% endif %}">Historial</a>
 </nav>

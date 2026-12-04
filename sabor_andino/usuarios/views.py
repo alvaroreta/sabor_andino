@@ -1,6 +1,5 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.core.exceptions import PermissionDenied
 from django.db.models import Count, Sum
 from django.shortcuts import get_object_or_404, render, redirect
 from django.utils import timezone
@@ -32,7 +31,7 @@ def editar_perfil(request, user_id=None):
             form_class = PerfilPropioForm
     else:
         if request.user.rol != 'SOCIO_GERENTE':
-            raise PermissionDenied
+            return render(request, '403.html', status=403)
         usuario = get_object_or_404(Usuario, pk=user_id)
         if usuario.pk == request.user.pk:
             form_class = PerfilSocioPropioForm
