@@ -5,7 +5,7 @@ from django.http import JsonResponse
 from django.shortcuts import redirect, render
 
 from usuarios.decorators import roles_requeridos
-from acopio.models import MateriaPrima
+from acopio.models import DetalleAcopio, MateriaPrima
 from catalogo.models import Producto
 
 from .forms import AjusteStockForm
@@ -42,6 +42,8 @@ def lista_ajustes(request):
     ajustes = AjusteStock.objects.filter(is_active=True).select_related(
         'id_usuario',
         'id_materia_prima',
+        'id_detalle_acopio',
+        'id_detalle_acopio__id_comprobante_acopio',
         'id_producto',
     ).order_by('-fecha')
 
@@ -65,26 +67,44 @@ def crear_ajuste(request):
                 cantidad = ajuste.cantidad
 
                 if form.cleaned_data['tipo_elemento'] == 'MATERIA_PRIMA':
+                    detalle = DetalleAcopio.objects.select_for_update().get(
+                        pk=form.cleaned_data['id_detalle_acopio'].pk
+                    )
                     materia_prima = MateriaPrima.objects.select_for_update().get(
-                        pk=ajuste.id_materia_prima.pk
+                        pk=detalle.id_materia_prima_id
                     )
 
                     if ajuste.tipo_ajuste == AjusteStock.TipoAjuste.ALTA:
+                        detalle.kilos_disponibles += cantidad
                         materia_prima.stock_kilos += cantidad
                     else:
-                        if materia_prima.stock_kilos < cantidad:
+                        if detalle.kilos_disponibles < cantidad:
                             form.add_error(
                                 'cantidad',
-                                'No hay suficiente stock de materia prima.'
+                                'No hay suficiente stock en el ingreso seleccionado.'
                             )
                             return render(request, 'inventario/crear_ajuste.html', {
                                 'form': form,
                                 'stock_actual': None,
                             })
 
+                        if materia_prima.stock_kilos < cantidad:
+                            form.add_error(
+                                'cantidad',
+                                'No hay suficiente stock total de materia prima.'
+                            )
+                            return render(request, 'inventario/crear_ajuste.html', {
+                                'form': form,
+                                'stock_actual': None,
+                            })
+
+                        detalle.kilos_disponibles -= cantidad
                         materia_prima.stock_kilos -= cantidad
 
+                    detalle.save(update_fields=['kilos_disponibles'])
                     materia_prima.save(update_fields=['stock_kilos'])
+                    ajuste.id_materia_prima = materia_prima
+                    ajuste.id_detalle_acopio = detalle
 
                 else:
                     producto = Producto.objects.select_for_update().get(
@@ -141,6 +161,27 @@ def consultar_stock(request):
             {'error': 'Elemento no seleccionado'},
             status=400
         )
+
+    if tipo == 'DETALLE_ACOPIO':
+        detalle = DetalleAcopio.objects.select_related(
+            'id_materia_prima'
+        ).filter(
+            pk=elemento_id,
+            is_active=True,
+        ).first()
+
+        if detalle is None:
+            return JsonResponse(
+                {'error': 'Ingreso de materia prima no encontrado'},
+                status=404
+            )
+
+        return JsonResponse({
+            'stock': str(detalle.kilos_disponibles),
+            'unidad': 'kg',
+            'stock_total': str(detalle.id_materia_prima.stock_kilos),
+            'estado': detalle.get_estado_calidad_display(),
+        })
 
     if tipo == 'MATERIA_PRIMA':
         elemento = MateriaPrima.objects.filter(

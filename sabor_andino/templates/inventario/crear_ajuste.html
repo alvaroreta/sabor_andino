@@ -19,10 +19,11 @@
         {{ form.tipo_elemento.errors }}
     </div>
 
-    <div class="campo-formulario" id="campo-materia-prima">
-        <label for="{{ form.id_materia_prima.id_for_label }}">Materia prima</label>
-        {{ form.id_materia_prima }}
-        {{ form.id_materia_prima.errors }}
+    <div class="campo-formulario" id="campo-detalle-acopio">
+        <label for="{{ form.id_detalle_acopio.id_for_label }}">Ingreso de materia prima</label>
+        {{ form.id_detalle_acopio }}
+        {{ form.id_detalle_acopio.errors }}
+        <small>Solo los ingresos APTA pueden ser consumidos por Producción.</small>
     </div>
 
     <div class="campo-formulario" id="campo-producto">
@@ -63,23 +64,25 @@
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     const tipoElemento = document.getElementById('id_tipo_elemento');
-    const materiaPrima = document.getElementById('id_id_materia_prima');
+    const detalleAcopio = document.getElementById('id_id_detalle_acopio');
     const producto = document.getElementById('id_id_producto');
-    const campoMateriaPrima = document.getElementById('campo-materia-prima');
+    const campoDetalleAcopio = document.getElementById('campo-detalle-acopio');
     const campoProducto = document.getElementById('campo-producto');
     const stockActual = document.getElementById('stock-actual');
     const urlStock = "{% url 'consultar_stock' %}";
 
-    if (!tipoElemento || !materiaPrima || !producto || !stockActual) {
+    if (!tipoElemento || !detalleAcopio || !producto || !stockActual) {
         return;
     }
 
     function actualizarStock() {
         const tipo = tipoElemento.value;
         let elementoId = '';
+        let tipoConsulta = tipo;
 
         if (tipo === 'MATERIA_PRIMA') {
-            elementoId = materiaPrima.value;
+            elementoId = detalleAcopio.value;
+            tipoConsulta = 'DETALLE_ACOPIO';
         } else if (tipo === 'PRODUCTO') {
             elementoId = producto.value;
         }
@@ -92,7 +95,7 @@ document.addEventListener('DOMContentLoaded', function () {
         stockActual.textContent = 'Consultando stock...';
 
         const parametros = new URLSearchParams({
-            tipo: tipo,
+            tipo: tipoConsulta,
             id: elementoId
         });
 
@@ -104,7 +107,11 @@ document.addEventListener('DOMContentLoaded', function () {
                 return response.json();
             })
             .then(data => {
-                stockActual.textContent = `${data.stock} ${data.unidad}`;
+                if (tipoConsulta === 'DETALLE_ACOPIO') {
+                    stockActual.textContent = `${data.stock} ${data.unidad} en el ingreso | ${data.stock_total} kg totales | ${data.estado}`;
+                } else {
+                    stockActual.textContent = `${data.stock} ${data.unidad}`;
+                }
             })
             .catch(() => {
                 stockActual.textContent = 'No se pudo consultar el stock.';
@@ -113,20 +120,20 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function actualizarCampos() {
         if (tipoElemento.value === 'MATERIA_PRIMA') {
-            campoMateriaPrima.style.display = '';
+            campoDetalleAcopio.style.display = '';
             campoProducto.style.display = 'none';
             producto.value = '';
         } else {
-            campoMateriaPrima.style.display = 'none';
+            campoDetalleAcopio.style.display = 'none';
             campoProducto.style.display = '';
-            materiaPrima.value = '';
+            detalleAcopio.value = '';
         }
 
         actualizarStock();
     }
 
     tipoElemento.addEventListener('change', actualizarCampos);
-    materiaPrima.addEventListener('change', actualizarStock);
+    detalleAcopio.addEventListener('change', actualizarStock);
     producto.addEventListener('change', actualizarStock);
 
     actualizarCampos();

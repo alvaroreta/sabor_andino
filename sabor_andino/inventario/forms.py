@@ -1,7 +1,8 @@
 
 from django import forms
+from django.db.models import Case, IntegerField, Value, When
 
-from acopio.models import MateriaPrima
+from acopio.models import DetalleAcopio, EstadoCalidad
 from catalogo.models import Producto
 from .models import AjusteStock
 
@@ -18,10 +19,10 @@ class AjusteStockForm(forms.ModelForm):
         widget=forms.Select(attrs={'class': 'form-control'}),
     )
 
-    id_materia_prima = forms.ModelChoiceField(
-        queryset=MateriaPrima.objects.none(),
+    id_detalle_acopio = forms.ModelChoiceField(
+        queryset=DetalleAcopio.objects.none(),
         required=False,
-        label='Materia prima',
+        label='Ingreso de materia prima',
         widget=forms.Select(attrs={'class': 'form-control'}),
     )
 
@@ -36,7 +37,7 @@ class AjusteStockForm(forms.ModelForm):
         model = AjusteStock
         fields = [
             'tipo_elemento',
-            'id_materia_prima',
+            'id_detalle_acopio',
             'id_producto',
             'tipo_ajuste',
             'cantidad',
@@ -60,8 +61,32 @@ class AjusteStockForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
 
-        self.fields['id_materia_prima'].queryset = (
-            MateriaPrima.objects.filter(is_active=True)
+        self.fields['id_detalle_acopio'].queryset = (
+            DetalleAcopio.objects.filter(
+                is_active=True,
+                id_materia_prima__is_active=True,
+            ).select_related(
+                'id_materia_prima',
+                'id_comprobante_acopio',
+            ).annotate(
+                orden_estado=Case(
+                    When(estado_calidad=EstadoCalidad.APTA, then=Value(0)),
+                    default=Value(1),
+                    output_field=IntegerField(),
+                )
+            ).order_by(
+                'orden_estado',
+                'id_materia_prima__nombre',
+                'id_comprobante_acopio_id',
+            )
+        )
+        self.fields['id_detalle_acopio'].label_from_instance = (
+            lambda detalle: (
+                f"{detalle.id_materia_prima.nombre} - "
+                f"ACO-{detalle.id_comprobante_acopio.id_comprobante_acopio:05d} - "
+                f"{detalle.kilos_disponibles} kg disponibles - "
+                f"{detalle.get_estado_calidad_display()}"
+            )
         )
 
         self.fields['id_producto'].queryset = (
@@ -79,15 +104,15 @@ class AjusteStockForm(forms.ModelForm):
         cleaned_data = super().clean()
 
         tipo_elemento = cleaned_data.get('tipo_elemento')
-        materia_prima = cleaned_data.get('id_materia_prima')
+        detalle = cleaned_data.get('id_detalle_acopio')
         producto = cleaned_data.get('id_producto')
         cantidad = cleaned_data.get('cantidad')
 
         if tipo_elemento == 'MATERIA_PRIMA':
-            if not materia_prima:
+            if not detalle:
                 self.add_error(
-                    'id_materia_prima',
-                    'Seleccione una materia prima.'
+                    'id_detalle_acopio',
+                    'Seleccione un ingreso de materia prima.'
                 )
             if producto:
                 self.add_error(
@@ -101,10 +126,10 @@ class AjusteStockForm(forms.ModelForm):
                     'id_producto',
                     'Seleccione un producto.'
                 )
-            if materia_prima:
+            if detalle:
                 self.add_error(
-                    'id_materia_prima',
-                    'No debe seleccionar una materia prima.'
+                    'id_detalle_acopio',
+                    'No debe seleccionar un ingreso de materia prima.'
                 )
 
         if cantidad is not None and cantidad <= 0:
