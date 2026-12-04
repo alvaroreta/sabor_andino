@@ -16,6 +16,7 @@
                 <th>Apellido</th>
                 <th>Nombre</th>
                 <th>Rol</th>
+                <th>Estado</th>
                 <th>Acciones</th>
             </tr>
         </thead>
@@ -25,6 +26,7 @@
                 <td>{{ usuario.last_name }}</td>
                 <td>{{ usuario.first_name }}</td>
                 <td>{{ usuario.get_rol_display }}</td>
+                <td>{{ usuario.is_active|yesno:"Activo,Inactivo" }}</td>
                 <td>
                     <div class="acciones">
                         {% if usuario.pk == user.pk %}
@@ -32,17 +34,24 @@
                         {% else %}
                             <a href="{% url 'usuarios:detalle' usuario.pk %}" class="btn-tabla">VER</a>
                             <a href="{% url 'usuarios:editar' usuario.pk %}" class="btn-tabla">EDITAR</a>
-                            <form method="post" action="{% url 'usuarios:eliminar' usuario.pk %}" style="margin: 0;" onsubmit="return confirm('¿Eliminar este usuario? Quedará inactivo y no podrá iniciar sesión.');">
-                                {% csrf_token %}
-                                <button type="submit" class="btn-tabla btn-tabla-peligro">ELIMINAR</button>
-                            </form>
+                            {% if usuario.is_active %}
+                                <form method="post" action="{% url 'usuarios:eliminar' usuario.pk %}" style="margin: 0;" onsubmit="return confirm('¿Eliminar este usuario? Quedará inactivo y no podrá iniciar sesión.');">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn-tabla btn-tabla-peligro">ELIMINAR</button>
+                                </form>
+                            {% else %}
+                                <form method="post" action="{% url 'usuarios:reactivar' usuario.pk %}" style="margin: 0;" onsubmit="return confirm('¿Reactivar este usuario? Podrá volver a iniciar sesión.');">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn-tabla btn-tabla-reactivar">REACTIVAR</button>
+                                </form>
+                            {% endif %}
                         {% endif %}
                     </div>
                 </td>
             </tr>
             {% empty %}
             <tr>
-                <td colspan="4" class="celda-vacia">No hay usuarios registrados.</td>
+                <td colspan="5" class="celda-vacia">No hay usuarios registrados.</td>
             </tr>
             {% endfor %}
         </tbody>

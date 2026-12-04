@@ -88,8 +88,25 @@ def eliminar_usuario(request, user_id):
 
 
 @roles_requeridos('SOCIO_GERENTE')
+@require_POST
+def reactivar_usuario(request, user_id):
+    usuario = get_object_or_404(Usuario, pk=user_id)
+
+    if usuario.is_active:
+        messages.info(request, 'El usuario ya estaba activo.')
+        return redirect('usuarios:lista')
+
+    usuario.is_active = True
+    usuario.save(update_fields=['is_active'])
+    messages.success(request, f'Usuario {usuario.email} reactivado correctamente.')
+    return redirect('usuarios:lista')
+
+
+@roles_requeridos('SOCIO_GERENTE')
 def lista_usuarios(request):
-    usuarios = Usuario.objects.filter(is_active=True).order_by('last_name', 'first_name')
+    usuarios = Usuario.objects.order_by(
+        '-is_active', 'last_name', 'first_name'
+    )
     return render(request, 'usuarios/usuarios_lista.html', {'usuarios': usuarios})
 
 ##-- Creación de función de creación de usuario - Restringido a SOCIO_GERENTE
