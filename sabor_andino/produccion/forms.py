@@ -84,6 +84,6 @@ class ProductoTerminadoForm(forms.Form):
         max_digits=10,
         decimal_places=2,
         min_value=Decimal('0.01'),
-        label='Precio lista 1',
+        label='Precio',
         widget=forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01', 'min': '0.01'}),
     )

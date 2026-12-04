@@ -8,7 +8,7 @@ class PrecioProductoForm(forms.ModelForm):
     class Meta:
         model = Producto
         fields = ['precio_lista_1']
-        labels = {'precio_lista_1': 'Precio lista 1'}
+        labels = {'precio_lista_1': 'Precio'}
         widgets = {
             'precio_lista_1': forms.NumberInput(
                 attrs={'class': 'form-control', 'step': '0.01', 'min': '0.01'}
