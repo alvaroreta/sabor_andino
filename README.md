@@ -27,6 +27,19 @@ Inventario permite consultar el stock de materias primas y productos terminados,
 
 La autenticación se realiza con email y contraseña. Cada rol ve únicamente los módulos que le corresponden.
 
+## Integrantes del Grupo 5
+
+**Organización:** Sabor Andino S.R.L. — Cachi, Cerrillos, Salta Capital.
+
+| Rol Scrum | Integrante |
+|---|---|
+| Product Owner | Profesor - Lic. Adrián Aguirre |
+| Scrum Master | Retamoso, Álvaro |
+| Development Team | Roldán, Nicolás |
+| Development Team | Guzmán, Santiago |
+| Development Team | Sánchez, Guillermo |
+| Development Team | Quintanilla, Alexis |
+
 ## Puesta en marcha
 
 Desde la raíz del proyecto:
@@ -42,6 +55,35 @@ python manage.py runserver
 ```
 
 El proyecto usa Python, Django 6.1.3, SQLite, HTML, CSS y Pillow para el manejo de imágenes.
+
+## Puesta en marcha con Docker
+
+Requisito: tener Docker Desktop instalado y en ejecución.
+
+Desde la raíz del proyecto:
+
+```bash
+docker compose build
+docker compose run --rm web python manage.py migrate
+docker compose run --rm web python manage.py createsuperuser
+docker compose up
+```
+
+Luego abrir `http://localhost:8000`.
+
+Con Docker no hace falta crear el entorno virtual ni ejecutar `runserver` manualmente.
+
+Para detener los contenedores:
+
+```bash
+docker compose down
+```
+
+Para volver a levantar el sistema:
+
+```bash
+docker compose up
+```
 
 ## Alcance y límites
 
