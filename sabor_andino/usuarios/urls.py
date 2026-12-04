@@ -5,6 +5,7 @@ app_name = 'usuarios'
 
 ##-- Creación de URLS de "creación de usuario", "lista de usuarios del ssitema" y "Vista de perfiles de usuarios"
 urlpatterns = [
+    path('panel/', views.panel, name='panel'),
     path('', views.lista_usuarios, name='lista'),
     path('crear/', views.crear_usuario, name='crear'),
     path('<int:user_id>/editar/', views.editar_perfil, name='editar'),

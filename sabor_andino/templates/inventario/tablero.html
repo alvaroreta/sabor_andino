@@ -32,7 +32,7 @@
                 <th>Materia prima</th>
                 <th>Proveedor</th>
                 <th>Stock actual (kg)</th>
-                <th>Estado de calidad</th>
+                <th>Ingresos</th>
             </tr>
         </thead>
         <tbody>
@@ -41,7 +41,14 @@
                 <td>{{ materia.nombre }}</td>
                 <td>{{ materia.id_proveedor.nombre }}</td>
                 <td>{{ materia.stock_kilos }}</td>
-                <td>{{ materia.get_estado_calidad_display }}</td>
+                <td>
+                    {% for detalle in materia.detalles_acopio.all %}
+                        {{ detalle.id_comprobante_acopio }}: {{ detalle.get_estado_calidad_display }}
+                        {% if not forloop.last %}<br>{% endif %}
+                    {% empty %}
+                        Sin ingresos
+                    {% endfor %}
+                </td>
             </tr>
             {% empty %}
             <tr>

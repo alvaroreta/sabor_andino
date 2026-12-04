@@ -16,11 +16,10 @@ from django.views.decorators.http import require_POST
 @roles_requeridos('ENC_DEPOSITO', 'SOCIO_GERENTE')
 def tablero_inventario(request):
     materias_primas = MateriaPrima.objects.filter(
-        is_active=True,
-        estado_calidad__in=['PENDIENTE', 'APTA']
+        is_active=True
     ).select_related(
         'id_proveedor'
-    ).order_by('nombre')
+    ).prefetch_related('detalles_acopio').order_by('nombre')
 
     productos = Producto.objects.filter(
         is_active=True,
@@ -148,7 +147,6 @@ def consultar_stock(request):
         elemento = MateriaPrima.objects.filter(
             pk=elemento_id,
             is_active=True,
-            estado_calidad__in=['PENDIENTE', 'APTA']
         ).first()
 
         if elemento is None:

@@ -34,15 +34,9 @@ class MateriaPrima(models.Model):
     descripcion = models.TextField('Descripción', blank=True, null=True)
     precio_compra = models.DecimalField('Precio de compra', max_digits=10, decimal_places=2)
     peso_grs = models.DecimalField('Peso en gramos', max_digits=10, decimal_places=2)
-    estado_calidad = models.CharField(
-        'Estado de calidad',
-        max_length=20,
-        choices=EstadoCalidad.choices,
-        default=EstadoCalidad.PENDIENTE
-    )
 
     def __str__(self):
-        return f"{self.nombre} - {self.id_proveedor.nombre} ({self.get_estado_calidad_display()})"
+        return f"{self.nombre} - {self.id_proveedor.nombre}"
 
 class ComprobanteAcopio(models.Model):
     id_comprobante_acopio = models.AutoField(primary_key=True)
@@ -84,7 +78,19 @@ class DetalleAcopio(models.Model):
         verbose_name='Materia Prima'
     )
     kilos_recibidos = models.DecimalField('Kilos recibidos', max_digits=10, decimal_places=2)
+    kilos_disponibles = models.DecimalField(
+        'Kilos disponibles',
+        max_digits=10,
+        decimal_places=2,
+        default=0,
+    )
     precio_unitario = models.DecimalField('Precio unitario', max_digits=10, decimal_places=2)
+    estado_calidad = models.CharField(
+        'Estado de calidad',
+        max_length=20,
+        choices=EstadoCalidad.choices,
+        default=EstadoCalidad.PENDIENTE,
+    )
 
     def __str__(self):
         return (

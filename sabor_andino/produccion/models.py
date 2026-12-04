@@ -25,11 +25,9 @@ class Lote(models.Model):
     )
     fecha_elaboracion = models.DateField()
     hora_elaboracion = models.TimeField()
-    cantidad_producto = models.DecimalField(
-        'Cantidad',
-        max_digits=10,
-        decimal_places=2,
-        validators=[MinValueValidator(Decimal('0.01'))],
+    cantidad_producto = models.PositiveIntegerField(
+        'Cantidad de unidades',
+        validators=[MinValueValidator(1)],
     )
     etapa_proceso = models.CharField(
         'Etapa de proceso',
@@ -62,6 +60,13 @@ class ConsumoInsumoLote(models.Model):
         'acopio.MateriaPrima',
         on_delete=models.CASCADE,
         db_column='id_materia_prima',
+    )
+    id_detalle_acopio = models.ForeignKey(
+        'acopio.DetalleAcopio',
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        verbose_name='Detalle de acopio',
     )
     cantidad_utilizada_kg = models.DecimalField(
         'Cantidad utilizada (kg)',

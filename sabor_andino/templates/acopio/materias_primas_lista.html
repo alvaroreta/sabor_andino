@@ -29,7 +29,7 @@
                     <th>Materia Prima</th>
                     <th>Proveedor</th>
                     <th>Stock (Kg)</th>
-                    <th>Estado Calidad</th>
+                    <th>Ingresos</th>
                     <th style="text-align: center;">Acciones</th>
                 </tr>
             </thead>
@@ -40,13 +40,16 @@
                     <td><strong>{{ mp.nombre }}</strong></td>
                     <td>{{ mp.id_proveedor.nombre }}</td>
                     <td class="texto-destacado">{{ mp.stock_kilos }} kg</td>
-                    <td>{{ mp.get_estado_calidad_display }}</td>
+                    <td>
+                        {% for detalle in mp.detalles_acopio.all %}
+                            {{ detalle.id_comprobante_acopio }}: {{ detalle.get_estado_calidad_display }}
+                            {% if not forloop.last %}<br>{% endif %}
+                        {% empty %}
+                            Sin ingresos
+                        {% endfor %}
+                    </td>
                     <td style="text-align: center;">
-                        {% if mp.estado_calidad == 'PENDIENTE' %}
-                            <a href="{% url 'acopio:editar_materia_prima' mp.pk %}" class="btn-tabla">EDITAR</a>
-                        {% else %}
-                            <button type="button" class="btn-tabla" disabled title="Solo se permite editar en estado Pendiente">BLOQUEADO</button>
-                        {% endif %}
+                        <a href="{% url 'acopio:editar_materia_prima' mp.pk %}" class="btn-tabla">EDITAR</a>
                     </td>
                 </tr>
                 {% endfor %}

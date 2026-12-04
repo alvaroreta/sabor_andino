@@ -47,16 +47,16 @@ def crear_comprobante(request):
                     id_comprobante_acopio=comprobante,
                     id_materia_prima=materia_prima,
                     kilos_recibidos=comprobante.kilos_netos,
+                    kilos_disponibles=comprobante.kilos_netos,
                     precio_unitario=form.cleaned_data['precio_unitario'],
+                    estado_calidad=EstadoCalidad.PENDIENTE,
                 )
 
                 materia_prima.stock_kilos += comprobante.kilos_netos
-                materia_prima.estado_calidad = EstadoCalidad.PENDIENTE
                 materia_prima.precio_compra = form.cleaned_data['precio_unitario']
                 materia_prima.peso_grs = comprobante.kilos_netos * 1000
                 materia_prima.save(update_fields=[
                     'stock_kilos',
-                    'estado_calidad',
                     'precio_compra',
                     'peso_grs',
                 ])
@@ -64,7 +64,7 @@ def crear_comprobante(request):
             messages.success(
                 request,
                 f'Comprobante ACO-{comprobante.id_comprobante_acopio:05d} guardado correctamente. '
-                'Materia prima en estado Pendiente.',
+                'Ingreso pendiente de control de calidad.',
             )
             return redirect('acopio:acopio_dashboard')
         else:
@@ -79,7 +79,7 @@ def crear_comprobante(request):
 def lista_materias_primas(request):
     materias_primas = MateriaPrima.objects.filter(
         is_active=True
-    ).select_related('id_proveedor')
+    ).select_related('id_proveedor').prefetch_related('detalles_acopio')
     return render(request, 'acopio/materias_primas_lista.html', {'materias_primas': materias_primas})
 
 
@@ -89,14 +89,13 @@ def crear_materia_prima(request):
         form = MateriaPrimaForm(request.POST)
         if form.is_valid():
             materia_prima = form.save(commit=False)
-            materia_prima.estado_calidad = EstadoCalidad.PENDIENTE
             materia_prima.stock_kilos = 0
             materia_prima.precio_compra = 0
             materia_prima.peso_grs = 0
             materia_prima.save()
             messages.success(
                 request,
-                f'Materia prima "{materia_prima.nombre}" registrada en estado Pendiente.',
+                f'Materia prima "{materia_prima.nombre}" registrada correctamente.',
             )
             return redirect('acopio:lista_materias_primas')
         else:
@@ -151,13 +150,6 @@ def editar_proveedor(request, pk):
 def editar_materia_prima(request, pk):
     materia_prima = get_object_or_404(MateriaPrima, pk=pk, is_active=True)
 
-    if materia_prima.estado_calidad != EstadoCalidad.PENDIENTE:
-        messages.error(
-            request,
-            f'No se puede editar "{materia_prima.nombre}" porque ya no está en estado Pendiente.',
-        )
-        return redirect('acopio:lista_materias_primas')
-
     if request.method == 'POST':
         form = MateriaPrimaForm(request.POST, instance=materia_prima)
         if form.is_valid():
@@ -165,7 +157,6 @@ def editar_materia_prima(request, pk):
             materia_prima.stock_kilos = form.instance.stock_kilos
             materia_prima.precio_compra = form.instance.precio_compra
             materia_prima.peso_grs = form.instance.peso_grs
-            materia_prima.estado_calidad = form.instance.estado_calidad
             materia_prima.save()
             messages.success(
                 request,

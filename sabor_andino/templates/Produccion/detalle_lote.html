@@ -69,7 +69,12 @@
             <tbody>
                 {% for c in consumos %}
                 <tr>
-                    <td>{{ c.id_materia_prima }}</td>
+                    <td>
+                        {{ c.id_materia_prima }}
+                        {% if c.id_detalle_acopio %}
+                            — {{ c.id_detalle_acopio }}
+                        {% endif %}
+                    </td>
                     <td>{{ c.cantidad_utilizada_kg }}</td>
                     {% if lote.admite_consumos %}
                     <td>

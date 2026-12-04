@@ -6,12 +6,14 @@ from django.core.exceptions import PermissionDenied
 from django.db import transaction
 from django.shortcuts import redirect, render
 
+from acopio.models import EstadoCalidad
 from .forms import ControlMateriaPrimaForm, LiberacionLoteForm
 from .models import PlanillaCalidad
 from produccion.models import Lote
 from catalogo.models import Producto
 
 ROLES_CALIDAD = {'SOCIO_GERENTE', 'RESP_CALIDAD', 'AUX_LABORATORIO'}
+ROLES_LIBERACION = {'SOCIO_GERENTE', 'RESP_CALIDAD'}
 
 
 def rol_calidad_requerido(view):
@@ -19,6 +21,16 @@ def rol_calidad_requerido(view):
     @wraps(view)
     def wrapper(request, *args, **kwargs):
         if request.user.rol not in ROLES_CALIDAD:
+            raise PermissionDenied
+        return view(request, *args, **kwargs)
+    return wrapper
+
+
+def rol_liberacion_requerido(view):
+    @login_required
+    @wraps(view)
+    def wrapper(request, *args, **kwargs):
+        if request.user.rol not in ROLES_LIBERACION:
             raise PermissionDenied
         return view(request, *args, **kwargs)
     return wrapper
@@ -36,15 +48,14 @@ def control_materia_prima(request):
                 planilla.save()
 
                 detalle = planilla.id_detalle_acopio
-                if detalle and detalle.id_materia_prima:
-                    mp = detalle.id_materia_prima
+                if detalle:
                     if planilla.resultado == 'APROBADO':
-                        mp.estado_calidad = 'APTA'
+                        detalle.estado_calidad = EstadoCalidad.APTA
                     elif planilla.resultado == 'RECHAZADO':
-                        mp.estado_calidad = 'RECHAZADA'
+                        detalle.estado_calidad = EstadoCalidad.RECHAZADA
                     else:
-                        mp.estado_calidad = 'PENDIENTE'
-                    mp.save(update_fields=['estado_calidad'])
+                        detalle.estado_calidad = EstadoCalidad.PENDIENTE
+                    detalle.save(update_fields=['estado_calidad'])
 
             messages.success(request, 'Análisis de materia prima guardado correctamente.')
             return redirect('calidad:control_mp')
@@ -54,7 +65,7 @@ def control_materia_prima(request):
     return render(request, 'calidad/control_mp.html', {'form': form})
 
 
-@rol_calidad_requerido
+@rol_liberacion_requerido
 def liberar_lote(request):
     lotes_pendientes = Lote.objects.filter(
         is_active=True,
@@ -86,7 +97,7 @@ def liberar_lote(request):
 
                 if planilla.resultado == PlanillaCalidad.Resultado.LIBERADO:
                     producto = Producto.objects.select_for_update().get(pk=lote.id_producto_id)
-                    producto.stock_actual += int(lote.cantidad_producto)
+                    producto.stock_actual += lote.cantidad_producto
                     producto.save(update_fields=['stock_actual'])
 
             messages.success(request, 'Evaluación de lote registrada correctamente.')

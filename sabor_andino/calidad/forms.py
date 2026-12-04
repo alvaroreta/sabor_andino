@@ -1,6 +1,6 @@
 from django import forms
 from .models import PlanillaCalidad
-from acopio.models import DetalleAcopio
+from acopio.models import DetalleAcopio, EstadoCalidad
 from produccion.models import Lote
 
 
@@ -32,9 +32,10 @@ class ControlMateriaPrimaForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields['id_detalle_acopio'].empty_label = "Seleccione una opción"
+        self.fields['id_detalle_acopio'].required = True
         self.fields['id_detalle_acopio'].queryset = DetalleAcopio.objects.filter(
             is_active=True,
-            id_materia_prima__estado_calidad='PENDIENTE',
+            estado_calidad=EstadoCalidad.PENDIENTE,
         ).select_related(
             'id_materia_prima',
             'id_comprobante_acopio',
@@ -60,6 +61,7 @@ class LiberacionLoteForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields['id_lote'].empty_label = "Seleccione una opción"
+        self.fields['id_lote'].required = True
         self.fields['id_lote'].queryset = Lote.objects.filter(
             is_active=True,
             etapa_proceso=Lote.EtapaProceso.FINALIZADO,
