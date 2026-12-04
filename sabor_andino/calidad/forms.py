@@ -32,6 +32,7 @@ class ControlMateriaPrimaForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields['id_detalle_acopio'].empty_label = "Seleccione una opción"
+        self.fields['id_detalle_acopio'].required = True
         self.fields['id_detalle_acopio'].queryset = DetalleAcopio.objects.filter(
             is_active=True,
             estado_calidad=EstadoCalidad.PENDIENTE,
@@ -60,6 +61,7 @@ class LiberacionLoteForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields['id_lote'].empty_label = "Seleccione una opción"
+        self.fields['id_lote'].required = True
         self.fields['id_lote'].queryset = Lote.objects.filter(
             is_active=True,
             estado_calidad=Lote.EstadoCalidad.PENDIENTE,
