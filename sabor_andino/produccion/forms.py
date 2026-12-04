@@ -83,7 +83,17 @@ class ProductoTerminadoForm(forms.Form):
     precio_lista_1 = forms.DecimalField(
         max_digits=10,
         decimal_places=2,
-        min_value=Decimal('0.01'),
+        min_value=Decimal('0.00'),
+        initial=Decimal('0.00'),
         label='Precio',
-        widget=forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01', 'min': '0.01'}),
+        disabled=True,
+        help_text='El Socio Gerente actualizará el precio desde Catálogo.',
+        widget=forms.NumberInput(
+            attrs={
+                'class': 'form-control',
+                'step': '0.01',
+                'min': '0.00',
+                'disabled': 'disabled',
+            }
+        ),
     )
