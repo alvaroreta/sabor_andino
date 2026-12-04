@@ -16,13 +16,17 @@
     </p>
 
     {% if lote.estado_calidad == 'PENDIENTE' and lote.etapa_proceso != 'FINALIZADO' and siguiente_etapa %}
-        <form method="post" style="margin-bottom: 18px;">
-            {% csrf_token %}
-            <input type="hidden" name="accion" value="avanzar_etapa">
-            <button type="submit" class="boton-ingresar">
-                {% if siguiente_etapa == 'Finalizado' %}Finalizar producción{% else %}Avanzar a {{ siguiente_etapa }}{% endif %}
-            </button>
-        </form>
+        {% if siguiente_etapa == 'Finalizado' and not tiene_consumos %}
+            <p><strong>Agregue al menos un insumo antes de finalizar el lote.</strong></p>
+        {% else %}
+            <form method="post" style="margin-bottom: 18px;">
+                {% csrf_token %}
+                <input type="hidden" name="accion" value="avanzar_etapa">
+                <button type="submit" class="boton-ingresar">
+                    {% if siguiente_etapa == 'Finalizado' %}Finalizar producción{% else %}Avanzar a {{ siguiente_etapa }}{% endif %}
+                </button>
+            </form>
+        {% endif %}
     {% endif %}
 
     {% if producto_form %}

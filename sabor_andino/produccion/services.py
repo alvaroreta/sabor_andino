@@ -36,7 +36,18 @@ def avanzar_etapa(lote_id):
 
     siguiente = siguiente_etapa(lote)
     if not siguiente:
-        raise ValidationError('El lote ya está finalizado.')
+        raise ValidationError('El lote ya estǭ finalizado.')
+
+    if (
+        siguiente == Lote.EtapaProceso.FINALIZADO
+        and not ConsumoInsumoLote.objects.filter(
+            id_lote=lote,
+            is_active=True,
+        ).exists()
+    ):
+        raise ValidationError(
+            'No se puede finalizar un lote sin registrar al menos un consumo de materia prima.'
+        )
 
     lote.etapa_proceso = siguiente
     lote.save(update_fields=['etapa_proceso'])

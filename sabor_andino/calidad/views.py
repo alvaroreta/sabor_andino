@@ -9,7 +9,7 @@ from django.shortcuts import redirect, render
 from acopio.models import EstadoCalidad
 from .forms import ControlMateriaPrimaForm, LiberacionLoteForm
 from .models import PlanillaCalidad
-from produccion.models import Lote
+from produccion.models import ConsumoInsumoLote, Lote
 from catalogo.models import Producto
 
 ROLES_CALIDAD = {'SOCIO_GERENTE', 'RESP_CALIDAD', 'AUX_LABORATORIO'}
@@ -85,6 +85,19 @@ def liberar_lote(request):
                     or not lote.id_producto_id
                 ):
                     form.add_error('id_lote', 'El lote no está listo para evaluación.')
+                    return render(request, 'calidad/liberar_lotes.html', {
+                        'form': form,
+                        'lotes_pendientes': lotes_pendientes,
+                    })
+
+                if not ConsumoInsumoLote.objects.filter(
+                    id_lote=lote,
+                    is_active=True,
+                ).exists():
+                    form.add_error(
+                        'id_lote',
+                        'El lote no tiene consumos de materia prima registrados.',
+                    )
                     return render(request, 'calidad/liberar_lotes.html', {
                         'form': form,
                         'lotes_pendientes': lotes_pendientes,
