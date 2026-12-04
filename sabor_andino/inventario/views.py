@@ -17,8 +17,6 @@ from django.views.decorators.http import require_POST
 def tablero_inventario(request):
     materias_primas = MateriaPrima.objects.filter(
         is_active=True
-    ).select_related(
-        'id_proveedor'
     ).prefetch_related('detalles_acopio').order_by('nombre')
 
     productos = Producto.objects.filter(

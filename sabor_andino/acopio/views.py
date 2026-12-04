@@ -19,9 +19,7 @@ def acopio_dashboard(request):
         )
     ).order_by('-fecha_emision', '-hora_emision')[:10]
 
-    materias_primas = MateriaPrima.objects.filter(
-        is_active=True
-    ).select_related('id_proveedor')
+    materias_primas = MateriaPrima.objects.filter(is_active=True)
 
     return render(request, 'acopio/acopio_dashboard.html', {
         'comprobantes': comprobantes,
@@ -79,7 +77,7 @@ def crear_comprobante(request):
 def lista_materias_primas(request):
     materias_primas = MateriaPrima.objects.filter(
         is_active=True
-    ).select_related('id_proveedor').prefetch_related('detalles_acopio')
+    ).prefetch_related('detalles_acopio')
     return render(request, 'acopio/materias_primas_lista.html', {'materias_primas': materias_primas})
 
 

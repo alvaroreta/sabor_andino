@@ -27,7 +27,6 @@
                 <tr>
                     <th>ID</th>
                     <th>Materia Prima</th>
-                    <th>Proveedor</th>
                     <th>Stock (Kg)</th>
                     <th>Ingresos</th>
                     <th style="text-align: center;">Acciones</th>
@@ -38,7 +37,6 @@
                 <tr>
                     <td>{{ mp.id_materia_prima }}</td>
                     <td><strong>{{ mp.nombre }}</strong></td>
-                    <td>{{ mp.id_proveedor.nombre }}</td>
                     <td class="texto-destacado">{{ mp.stock_kilos }} kg</td>
                     <td>
                         {% for detalle in mp.detalles_acopio.all %}
