@@ -61,6 +61,17 @@ class AjusteStockForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
 
+        self.fields['id_detalle_acopio'].empty_label = 'Seleccione una opción'
+        self.fields['id_producto'].empty_label = 'Seleccione una opción'
+        self.fields['tipo_ajuste'].choices = [
+            ('', 'Seleccione una opción'),
+            *[choice for choice in self.fields['tipo_ajuste'].choices if choice[0]],
+        ]
+        self.fields['motivo'].choices = [
+            ('', 'Seleccione una opción'),
+            *[choice for choice in self.fields['motivo'].choices if choice[0]],
+        ]
+
         self.fields['id_detalle_acopio'].queryset = (
             DetalleAcopio.objects.filter(
                 is_active=True,

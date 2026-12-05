@@ -93,4 +93,5 @@ class DetalleAcopioForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        self.fields['id_materia_prima'].empty_label = 'Seleccione una opción'
         self.fields['id_materia_prima'].queryset = MateriaPrima.objects.filter(is_active=True)

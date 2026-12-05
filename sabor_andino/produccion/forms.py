@@ -35,6 +35,7 @@ class ConsumoInsumoLoteForm(forms.ModelForm):
         self.lote = lote
         campo = self.fields['id_detalle_acopio']
         campo.required = True
+        campo.empty_label = 'Seleccione una opción'
         campo.queryset = DetalleAcopio.objects.filter(
             is_active=True,
             estado_calidad=EstadoCalidad.APTA,
