@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+
+{% block title %}Productos rechazados - Sabor Andino{% endblock %}
+
+{% block content %}
+<h1>Productos rechazados</h1>
+
+<p>Productos terminados que tienen al menos un lote rechazado por Calidad.</p>
+
+    <a href="{% url 'tablero_inventario' %}" class="boton-ingresar" style="text-decoration: none; padding: 10px 20px; display: inline-block;">
+        Volver al inventario
+    </a>
+
+<div class="tabla-responsive" style="margin-top: 20px;">
+    <table class="tabla-estandar">
+        <thead>
+            <tr>
+                <th>Producto</th>
+                <th>Línea</th>
+                <th>Presentación</th>
+                <th>Unidades rechazadas</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for producto in productos %}
+            <tr>
+                <td>{{ producto.nombre }}</td>
+                <td>{{ producto.linea }}</td>
+                <td>{{ producto.presentacion }}</td>
+                <td>{{ producto.unidades_rechazadas }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="4" class="celda-vacia">No hay productos rechazados.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

@@ -14,12 +14,16 @@
         + Registrar ajuste
     </a>
 
-    <a href="{% url 'lista_ajustes' %}" class="boton-secundario" style="text-decoration: none; padding: 10px 20px; display: inline-block;">
+    <a href="{% url 'lista_ajustes' %}" class="boton-ingresar" style="text-decoration: none; padding: 10px 20px; display: inline-block;">
         Ver historial
     </a>
 
-    <a href="{% url 'productos_desactivados' %}" class="boton-secundario" style="text-decoration: none; padding: 10px 20px; display: inline-block;">
+    <a href="{% url 'productos_desactivados' %}" class="boton-ingresar" style="text-decoration: none; padding: 10px 20px; display: inline-block;">
         Productos desactivados
+    </a>
+
+    <a href="{% url 'productos_rechazados' %}" class="boton-ingresar" style="text-decoration: none; padding: 10px 20px; display: inline-block;">
+        Productos rechazados
     </a>
 </div>
 
@@ -93,7 +97,7 @@
                 <td>
                     <form method="POST" action="{% url 'desactivar_producto' producto.id_producto %}" onsubmit="return confirm('¿Estás seguro de que deseas desactivar este producto?');">
                         {% csrf_token %}
-                        <button type="submit" class="boton-secundario">
+                        <button type="submit" class="btn-tabla btn-tabla-peligro">
                             Desactivar
                         </button>
                     </form>

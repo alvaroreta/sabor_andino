@@ -19,6 +19,11 @@ urlpatterns = [
         name='productos_desactivados'
     ),
     path(
+        'rechazados/',
+        views.productos_rechazados,
+        name='productos_rechazados'
+    ),
+    path(
         'producto/<int:producto_id>/reactivar/',
         views.reactivar_producto,
         name='reactivar_producto'

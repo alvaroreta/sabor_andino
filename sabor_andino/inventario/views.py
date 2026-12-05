@@ -301,6 +301,29 @@ def productos_desactivados(request):
 
 
 @roles_requeridos('ENC_DEPOSITO', 'SOCIO_GERENTE')
+def productos_rechazados(request):
+    productos = Producto.objects.filter(
+        is_active=True,
+        lote__is_active=True,
+        lote__estado_calidad='RECHAZADO',
+    ).annotate(
+        unidades_rechazadas=Sum(
+            'lote__cantidad_producto',
+            filter=Q(
+                lote__is_active=True,
+                lote__estado_calidad='RECHAZADO',
+            ),
+        ),
+    ).distinct().order_by('nombre')
+
+    return render(
+        request,
+        'inventario/productos_rechazados.html',
+        {'productos': productos}
+    )
+
+
+@roles_requeridos('ENC_DEPOSITO', 'SOCIO_GERENTE')
 @require_POST
 def reactivar_producto(request, producto_id):
     producto = Producto.objects.filter(
