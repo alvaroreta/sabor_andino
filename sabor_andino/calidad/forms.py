@@ -33,6 +33,9 @@ class ControlMateriaPrimaForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         self.fields['id_detalle_acopio'].empty_label = "Seleccione una opción"
         self.fields['id_detalle_acopio'].required = True
+        self.fields['humedad_lab'].required = True
+        self.fields['granulometria'].required = True
+        self.fields['materia_extrana'].required = True
         self.fields['id_detalle_acopio'].queryset = DetalleAcopio.objects.filter(
             is_active=True,
             estado_calidad=EstadoCalidad.PENDIENTE,
