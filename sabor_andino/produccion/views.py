@@ -1,5 +1,6 @@
 from django.contrib import messages
 from django.core.exceptions import ValidationError
+from django.db.models import Prefetch
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
@@ -25,9 +26,18 @@ def crear_lote(request):
 
 @roles_requeridos('JEFA_PLANTA', 'SOCIO_GERENTE')
 def lista_lotes(request):
+    consumos = ConsumoInsumoLote.objects.filter(
+        is_active=True
+    ).select_related('id_materia_prima')
     lotes = Lote.objects.filter(
         is_active=True
-    ).select_related('id_producto').order_by('-fecha_elaboracion', '-hora_elaboracion')
+    ).select_related('id_producto').prefetch_related(
+        Prefetch(
+            'consumoinsumolote_set',
+            queryset=consumos,
+            to_attr='consumos_activos',
+        )
+    ).order_by('-fecha_elaboracion', '-hora_elaboracion')
     return render(request, 'Produccion/lista_lotes.html', {'lotes': lotes})
 
 

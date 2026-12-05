@@ -17,7 +17,7 @@
                     <th>Fecha</th>
                     <th>Hora</th>
                     <th>Cantidad</th>
-                    <th>Estado</th>
+                    <th>Materia prima</th>
                     <th>Etapa</th>
                     <th></th>
                 </tr>
@@ -26,11 +26,24 @@
                 {% for lote in lotes %}
                 <tr>
                     <td>{{ lote.id_lote }}</td>
-                    <td>{{ lote.id_producto|default:"Sin producto" }}</td>
+                    <td>
+                        {% if lote.id_producto %}
+                            {{ lote.id_producto }}
+                        {% else %}
+                            En Proceso
+                        {% endif %}
+                    </td>
                     <td>{{ lote.fecha_elaboracion|date:"d/m/Y" }}</td>
                     <td>{{ lote.hora_elaboracion|time:"H:i" }}</td>
                     <td>{{ lote.cantidad_producto }}</td>
-                    <td>{{ lote.get_estado_calidad_display }}</td>
+                    <td>
+                        {% for consumo in lote.consumos_activos %}
+                            {{ consumo.id_materia_prima.nombre }} ({{ consumo.cantidad_utilizada_kg|floatformat:2 }} kg)
+                            {% if not forloop.last %}<br>{% endif %}
+                        {% empty %}
+                            Sin materia prima
+                        {% endfor %}
+                    </td>
                     <td>{{ lote.get_etapa_proceso_display|default:"Sin iniciar" }}</td>
                     <td>
                         <a href="{% url 'produccion:detalle_lote' lote.id_lote %}" class="btn-tabla">Ver detalles</a>
