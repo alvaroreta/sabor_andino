@@ -14,6 +14,10 @@
 {% endif %}
 {% endif %}
 
+{% if not es_ajeno %}
+<p>Para cambiar tu contraseña, completá la nueva contraseña y su confirmación. Si no querés cambiarla, dejá ambos campos vacíos.</p>
+{% endif %}
+
 <form method="post" enctype="multipart/form-data" class="formulario">
     {% csrf_token %}
     {{ form.as_p }}

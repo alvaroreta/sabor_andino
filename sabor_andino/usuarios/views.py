@@ -1,4 +1,5 @@
 from django.contrib import messages
+from django.contrib.auth import update_session_auth_hash
 from django.contrib.auth.decorators import login_required
 from django.db.models import Count, Sum
 from django.shortcuts import get_object_or_404, render, redirect
@@ -41,7 +42,9 @@ def editar_perfil(request, user_id=None):
     if request.method == 'POST':
         form = form_class(request.POST, request.FILES, instance=usuario)
         if form.is_valid():
-            form.save()
+            usuario = form.save()
+            if getattr(form, 'password_cambiada', False) and usuario.pk == request.user.pk:
+                update_session_auth_hash(request, usuario)
             messages.success(request, 'Perfil actualizado correctamente.')
             if user_id is None:
                 return redirect('perfil')

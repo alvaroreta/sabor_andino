@@ -2,6 +2,8 @@ import re
 
 from django import forms
 from django.contrib.auth.forms import UserCreationForm
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError
 
 from .models import Usuario
 
@@ -32,6 +34,55 @@ class FotoPerfilWidget(forms.ClearableFileInput):
     template_name = 'widgets/clearable_file_input.html'
 
 
+class CambioPasswordPerfilMixin:
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['password_nueva'] = forms.CharField(
+            label='Nueva contraseña',
+            required=False,
+            widget=forms.PasswordInput(attrs={'class': 'form-control', 'autocomplete': 'new-password'}),
+            help_text='Dejá estos campos vacíos si no querés cambiarla.',
+        )
+        self.fields['password_confirmacion'] = forms.CharField(
+            label='Repetir nueva contraseña',
+            required=False,
+            widget=forms.PasswordInput(attrs={'class': 'form-control', 'autocomplete': 'new-password'}),
+        )
+
+    def clean(self):
+        cleaned = super().clean()
+        nueva = cleaned.get('password_nueva')
+        confirmacion = cleaned.get('password_confirmacion')
+
+        if nueva or confirmacion:
+            if not nueva:
+                self.add_error('password_nueva', 'Ingresá la nueva contraseña.')
+            if not confirmacion:
+                self.add_error('password_confirmacion', 'Repetí la nueva contraseña.')
+
+            if nueva and confirmacion and nueva != confirmacion:
+                self.add_error('password_confirmacion', 'Las contraseñas nuevas no coinciden.')
+
+            if nueva:
+                try:
+                    validate_password(nueva, self.instance)
+                except ValidationError as error:
+                    self.add_error('password_nueva', error)
+
+        return cleaned
+
+    def save(self, commit=True):
+        usuario = super().save(commit=False)
+        nueva = self.cleaned_data.get('password_nueva')
+        self.password_cambiada = bool(nueva)
+        if nueva:
+            usuario.set_password(nueva)
+        if commit:
+            usuario.save()
+            self.save_m2m()
+        return usuario
+
+
 class UsuarioForm(CamposNumericosMixin, UserCreationForm):
 
     class Meta:
@@ -45,7 +96,7 @@ class UsuarioForm(CamposNumericosMixin, UserCreationForm):
         }
 
 
-class PerfilPropioForm(CamposNumericosMixin, forms.ModelForm):
+class PerfilPropioForm(CamposNumericosMixin, CambioPasswordPerfilMixin, forms.ModelForm):
 
     class Meta:
         model = Usuario
@@ -84,7 +135,7 @@ class PerfilSocioForm(CamposNumericosMixin, forms.ModelForm):
         }
 
 
-class PerfilSocioPropioForm(PerfilSocioForm):
+class PerfilSocioPropioForm(CambioPasswordPerfilMixin, PerfilSocioForm):
 
     class Meta(PerfilSocioForm.Meta):
         fields = [
