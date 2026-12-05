@@ -118,6 +118,7 @@ def detalle_lote(request, id_lote):
     return render(request, 'Produccion/detalle_lote.html', {
         'lote': lote,
         'consumos': consumos,
+        'tiene_consumos': consumos.exists(),
         'form': form,
         'fotografia_form': FotografiaLoteForm(instance=lote),
         'producto_form': producto_form,

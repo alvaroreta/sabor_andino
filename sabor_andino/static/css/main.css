@@ -383,6 +383,18 @@ body {
     box-shadow: 0 6px 14px rgba(176, 42, 55, 0.22);
 }
 
+.btn-tabla-reactivar {
+    border-color: #9ec5fe;
+    color: #0d6efd;
+}
+
+.btn-tabla-reactivar:hover {
+    background-color: #0d6efd;
+    border-color: #0d6efd;
+    color: #ffffff;
+    box-shadow: 0 6px 14px rgba(13, 110, 253, 0.25);
+}
+
 .formulario {
     width: 100%;
     max-width: 720px;

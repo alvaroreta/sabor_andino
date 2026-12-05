@@ -10,6 +10,7 @@ urlpatterns = [
     path('crear/', views.crear_usuario, name='crear'),
     path('<int:user_id>/editar/', views.editar_perfil, name='editar'),
     path('<int:user_id>/eliminar/', views.eliminar_usuario, name='eliminar'),
+    path('<int:user_id>/reactivar/', views.reactivar_usuario, name='reactivar'),
     path('<int:user_id>/', views.perfil_usuario, name='detalle'),
 ]
 

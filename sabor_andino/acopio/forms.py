@@ -18,17 +18,11 @@ class ProveedorForm(forms.ModelForm):
 class MateriaPrimaForm(forms.ModelForm):
     class Meta:
         model = MateriaPrima
-        fields = ['id_proveedor', 'nombre', 'descripcion']
+        fields = ['nombre', 'descripcion']
         widgets = {
-            'id_proveedor': forms.Select(attrs={'class': 'form-select'}),
             'nombre': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ej: Pimentón Dulce'}),
             'descripcion': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
         }
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self.fields['id_proveedor'].empty_label = 'Seleccione una opción'
-        self.fields['id_proveedor'].queryset = Proveedor.objects.filter(is_active=True)
 
 
 class ComprobanteAcopioForm(forms.ModelForm):

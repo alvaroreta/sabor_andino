@@ -1,6 +1,5 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.core.exceptions import PermissionDenied
 from django.db.models import Count, Sum
 from django.shortcuts import get_object_or_404, render, redirect
 from django.utils import timezone
@@ -32,7 +31,7 @@ def editar_perfil(request, user_id=None):
             form_class = PerfilPropioForm
     else:
         if request.user.rol != 'SOCIO_GERENTE':
-            raise PermissionDenied
+            return render(request, '403.html', status=403)
         usuario = get_object_or_404(Usuario, pk=user_id)
         if usuario.pk == request.user.pk:
             form_class = PerfilSocioPropioForm
@@ -89,8 +88,25 @@ def eliminar_usuario(request, user_id):
 
 
 @roles_requeridos('SOCIO_GERENTE')
+@require_POST
+def reactivar_usuario(request, user_id):
+    usuario = get_object_or_404(Usuario, pk=user_id)
+
+    if usuario.is_active:
+        messages.info(request, 'El usuario ya estaba activo.')
+        return redirect('usuarios:lista')
+
+    usuario.is_active = True
+    usuario.save(update_fields=['is_active'])
+    messages.success(request, f'Usuario {usuario.email} reactivado correctamente.')
+    return redirect('usuarios:lista')
+
+
+@roles_requeridos('SOCIO_GERENTE')
 def lista_usuarios(request):
-    usuarios = Usuario.objects.filter(is_active=True).order_by('last_name', 'first_name')
+    usuarios = Usuario.objects.order_by(
+        '-is_active', 'last_name', 'first_name'
+    )
     return render(request, 'usuarios/usuarios_lista.html', {'usuarios': usuarios})
 
 ##-- Creación de función de creación de usuario - Restringido a SOCIO_GERENTE

@@ -23,20 +23,14 @@ class EstadoCalidad(models.TextChoices):
 class MateriaPrima(models.Model):
     id_materia_prima = models.AutoField(primary_key=True)
     is_active = models.BooleanField('Activo', default=True)
-    id_proveedor = models.ForeignKey(
-        Proveedor,
-        on_delete=models.PROTECT,
-        related_name='materias_primas',
-        verbose_name='Proveedor'
-    )
-    nombre = models.CharField('Nombre de materia prima', max_length=100)
+    nombre = models.CharField('Nombre de materia prima', max_length=100, unique=True)
     stock_kilos = models.DecimalField('Stock en Kilos', max_digits=10, decimal_places=2, default=0.00)
     descripcion = models.TextField('Descripción', blank=True, null=True)
     precio_compra = models.DecimalField('Precio de compra', max_digits=10, decimal_places=2)
     peso_grs = models.DecimalField('Peso en gramos', max_digits=10, decimal_places=2)
 
     def __str__(self):
-        return f"{self.nombre} - {self.id_proveedor.nombre}"
+        return self.nombre
 
 class ComprobanteAcopio(models.Model):
     id_comprobante_acopio = models.AutoField(primary_key=True)

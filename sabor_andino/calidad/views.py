@@ -2,14 +2,13 @@ from functools import wraps
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.core.exceptions import PermissionDenied
 from django.db import transaction
 from django.shortcuts import redirect, render
 
 from acopio.models import EstadoCalidad
 from .forms import ControlMateriaPrimaForm, LiberacionLoteForm
 from .models import PlanillaCalidad
-from produccion.models import Lote
+from produccion.models import ConsumoInsumoLote, Lote
 from catalogo.models import Producto
 
 ROLES_CALIDAD = {'SOCIO_GERENTE', 'RESP_CALIDAD', 'AUX_LABORATORIO'}
@@ -21,7 +20,7 @@ def rol_calidad_requerido(view):
     @wraps(view)
     def wrapper(request, *args, **kwargs):
         if request.user.rol not in ROLES_CALIDAD:
-            raise PermissionDenied
+            return render(request, '403.html', status=403)
         return view(request, *args, **kwargs)
     return wrapper
 
@@ -31,7 +30,7 @@ def rol_liberacion_requerido(view):
     @wraps(view)
     def wrapper(request, *args, **kwargs):
         if request.user.rol not in ROLES_LIBERACION:
-            raise PermissionDenied
+            return render(request, '403.html', status=403)
         return view(request, *args, **kwargs)
     return wrapper
 
@@ -85,6 +84,19 @@ def liberar_lote(request):
                     or not lote.id_producto_id
                 ):
                     form.add_error('id_lote', 'El lote no está listo para evaluación.')
+                    return render(request, 'calidad/liberar_lotes.html', {
+                        'form': form,
+                        'lotes_pendientes': lotes_pendientes,
+                    })
+
+                if not ConsumoInsumoLote.objects.filter(
+                    id_lote=lote,
+                    is_active=True,
+                ).exists():
+                    form.add_error(
+                        'id_lote',
+                        'El lote no tiene consumos de materia prima registrados.',
+                    )
                     return render(request, 'calidad/liberar_lotes.html', {
                         'form': form,
                         'lotes_pendientes': lotes_pendientes,

@@ -29,6 +29,14 @@ class AjusteStock(models.Model):
         blank=True
     )
 
+    id_detalle_acopio = models.ForeignKey(
+        'acopio.DetalleAcopio',
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        verbose_name='Ingreso de materia prima',
+    )
+
     id_producto = models.ForeignKey(
         'catalogo.Producto',
         on_delete=models.SET_NULL,

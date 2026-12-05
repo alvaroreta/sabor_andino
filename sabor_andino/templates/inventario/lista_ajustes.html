@@ -32,7 +32,10 @@
                 <td>{{ ajuste.fecha|date:"d/m/Y H:i" }}</td>
                 <td>{{ ajuste.id_usuario }}</td>
                 <td>
-                    {% if ajuste.id_materia_prima %}
+                    {% if ajuste.id_detalle_acopio %}
+                        {{ ajuste.id_detalle_acopio }}
+                        ({{ ajuste.id_detalle_acopio.get_estado_calidad_display }})
+                    {% elif ajuste.id_materia_prima %}
                         {{ ajuste.id_materia_prima.nombre }} (Materia prima)
                     {% elif ajuste.id_producto %}
                         {{ ajuste.id_producto.nombre }} (Producto)
