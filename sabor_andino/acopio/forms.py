@@ -37,7 +37,7 @@ class ComprobanteAcopioForm(forms.ModelForm):
         initial=0.00,
         min_value=0,
         widget=forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01'}),
-        label='Precio Unitario ($)'
+        label='Precio de compra por kg'
     )
 
     class Meta:
