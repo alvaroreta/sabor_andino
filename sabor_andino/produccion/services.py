@@ -33,7 +33,7 @@ def avanzar_etapa(lote_id):
     lote = Lote.objects.select_for_update().get(pk=lote_id, is_active=True)
     siguiente = siguiente_etapa(lote)
     if not siguiente:
-        raise ValidationError('El lote ya estǭ finalizado.')
+        raise ValidationError('El lote ya está finalizado.')
 
     if (
         siguiente == Lote.EtapaProceso.FINALIZADO
@@ -62,7 +62,7 @@ def registrar_consumo(lote_id, detalle_id, cantidad):
         is_active=True,
     )
     if detalle.estado_calidad != EstadoCalidad.APTA:
-        raise ValidationError('El ingreso de materia prima no estǭ APTA.')
+        raise ValidationError('El ingreso de materia prima no está APTA.')
 
     mp = MateriaPrima.objects.select_for_update().get(
         pk=detalle.id_materia_prima_id,
@@ -100,7 +100,7 @@ def anular_consumo(consumo_id):
     ).get(pk=consumo_id, is_active=True)
 
     if not consumo.id_lote.admite_consumos:
-        raise ValidationError('No se pueden quitar insumos de un lote que ya no estǭ PENDIENTE.')
+        raise ValidationError('No se pueden quitar insumos de un lote que ya no está PENDIENTE.')
 
     if consumo.id_detalle_acopio_id:
         detalle = DetalleAcopio.objects.select_for_update().get(
