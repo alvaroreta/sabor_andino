@@ -47,6 +47,11 @@ def detalle_lote(request, id_lote):
     accion = request.POST.get('accion')
     form = ConsumoInsumoLoteForm(lote=lote)
     producto_form = None
+    consumos = ConsumoInsumoLote.objects.filter(
+        id_lote=lote,
+        is_active=True,
+    ).select_related('id_materia_prima', 'id_detalle_acopio')
+    tiene_consumos = consumos.exists()
 
     if request.method == 'POST' and accion == 'avanzar_etapa':
         try:
@@ -96,6 +101,7 @@ def detalle_lote(request, id_lote):
                 )
             except ValidationError as error:
                 form.add_error(None, error)
+                messages.error(request, error.messages[0])
             else:
                 messages.success(request, 'Insumo agregado y stock actualizado.')
                 return redirect('produccion:detalle_lote', id_lote=lote.pk)
@@ -109,16 +115,21 @@ def detalle_lote(request, id_lote):
 
     siguiente = services.siguiente_etapa(lote)
     siguiente_etapa = Lote.EtapaProceso(siguiente).label if siguiente else ''
-
-    consumos = ConsumoInsumoLote.objects.filter(
-        id_lote=lote,
-        is_active=True,
-    ).select_related('id_materia_prima', 'id_detalle_acopio')
+    puede_agregar_insumo = (
+        lote.admite_consumos
+        and not lote.etapa_proceso
+        and not tiene_consumos
+    )
+    puede_avanzar = lote.admite_consumos and tiene_consumos and bool(siguiente_etapa)
+    puede_quitar_consumo = lote.admite_consumos and not lote.etapa_proceso
 
     return render(request, 'Produccion/detalle_lote.html', {
         'lote': lote,
         'consumos': consumos,
-        'tiene_consumos': consumos.exists(),
+        'tiene_consumos': tiene_consumos,
+        'puede_agregar_insumo': puede_agregar_insumo,
+        'puede_avanzar': puede_avanzar,
+        'puede_quitar_consumo': puede_quitar_consumo,
         'form': form,
         'producto_form': producto_form,
         'siguiente_etapa': siguiente_etapa,

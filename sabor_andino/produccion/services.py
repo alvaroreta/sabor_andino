@@ -34,20 +34,17 @@ def avanzar_etapa(lote_id):
     if lote.estado_calidad != Lote.EstadoCalidad.PENDIENTE:
         raise ValidationError('No se puede avanzar un lote que ya fue evaluado por calidad.')
 
+    if not ConsumoInsumoLote.objects.filter(
+        id_lote=lote,
+        is_active=True,
+    ).exists():
+        raise ValidationError(
+            'Agregue al menos un insumo antes de avanzar el proceso.'
+        )
+
     siguiente = siguiente_etapa(lote)
     if not siguiente:
         raise ValidationError('El lote ya está finalizado.')
-
-    if (
-        siguiente == Lote.EtapaProceso.FINALIZADO
-        and not ConsumoInsumoLote.objects.filter(
-            id_lote=lote,
-            is_active=True,
-        ).exists()
-    ):
-        raise ValidationError(
-            'No se puede finalizar un lote sin registrar al menos un consumo de materia prima.'
-        )
 
     lote.etapa_proceso = siguiente
     lote.save(update_fields=['etapa_proceso'])
@@ -59,6 +56,15 @@ def registrar_consumo(lote_id, detalle_id, cantidad):
     lote = Lote.objects.select_for_update().get(pk=lote_id, is_active=True)
     if not lote.admite_consumos:
         raise ValidationError('Solo se pueden agregar insumos a lotes PENDIENTES.')
+
+    if lote.etapa_proceso:
+        raise ValidationError('El lote ya inició las etapas y no admite nuevos insumos.')
+
+    if ConsumoInsumoLote.objects.filter(
+        id_lote=lote,
+        is_active=True,
+    ).exists():
+        raise ValidationError('El lote ya tiene una materia prima registrada.')
 
     detalle = DetalleAcopio.objects.select_for_update().get(
         pk=detalle_id,
@@ -104,6 +110,9 @@ def anular_consumo(consumo_id):
 
     if not consumo.id_lote.admite_consumos:
         raise ValidationError('No se pueden quitar insumos de un lote que ya no está PENDIENTE.')
+
+    if consumo.id_lote.etapa_proceso:
+        raise ValidationError('No se pueden quitar insumos después de iniciar las etapas.')
 
     if consumo.id_detalle_acopio_id:
         detalle = DetalleAcopio.objects.select_for_update().get(

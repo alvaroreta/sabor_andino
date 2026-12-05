@@ -15,18 +15,16 @@
         Etapa: <strong>{{ lote.get_etapa_proceso_display|default:"Sin iniciar" }}</strong>
     </p>
 
-    {% if lote.estado_calidad == 'PENDIENTE' and lote.etapa_proceso != 'FINALIZADO' and siguiente_etapa %}
-        {% if siguiente_etapa == 'Finalizado' and not tiene_consumos %}
-            <p><strong>Agregue al menos un insumo antes de finalizar el lote.</strong></p>
-        {% else %}
-            <form method="post" style="margin-bottom: 18px;">
-                {% csrf_token %}
-                <input type="hidden" name="accion" value="avanzar_etapa">
-                <button type="submit" class="boton-ingresar">
-                    {% if siguiente_etapa == 'Finalizado' %}Finalizar producción{% else %}Avanzar a {{ siguiente_etapa }}{% endif %}
-                </button>
-            </form>
-        {% endif %}
+    {% if puede_avanzar %}
+        <form method="post" style="margin-bottom: 18px;">
+            {% csrf_token %}
+            <input type="hidden" name="accion" value="avanzar_etapa">
+            <button type="submit" class="boton-ingresar">
+                {% if siguiente_etapa == 'Finalizado' %}Finalizar producción{% else %}Avanzar a {{ siguiente_etapa }}{% endif %}
+            </button>
+        </form>
+    {% elif lote.estado_calidad == 'PENDIENTE' and not lote.etapa_proceso and not tiene_consumos %}
+        <p><strong>Agregue al menos un insumo para avanzar el proceso.</strong></p>
     {% endif %}
 
     {% if producto_form %}
@@ -51,7 +49,7 @@
                 <tr>
                     <th>Materia prima</th>
                     <th>Cantidad (kg)</th>
-                    {% if lote.admite_consumos %}<th>Acciones</th>{% endif %}
+                    {% if puede_quitar_consumo %}<th>Acciones</th>{% endif %}
                 </tr>
             </thead>
             <tbody>
@@ -64,7 +62,7 @@
                         {% endif %}
                     </td>
                     <td>{{ c.cantidad_utilizada_kg }}</td>
-                    {% if lote.admite_consumos %}
+                    {% if puede_quitar_consumo %}
                     <td>
                         <form method="post" action="{% url 'produccion:eliminar_consumo' c.id_consumo %}" style="margin: 0;">
                             {% csrf_token %}
@@ -75,7 +73,7 @@
                 </tr>
                 {% empty %}
                 <tr>
-                    <td colspan="{% if lote.admite_consumos %}3{% else %}2{% endif %}" class="celda-vacia">
+                    <td colspan="{% if puede_quitar_consumo %}3{% else %}2{% endif %}" class="celda-vacia">
                         Todavía no se cargó ningún insumo.
                     </td>
                 </tr>
@@ -84,7 +82,7 @@
         </table>
     </div>
 
-    {% if lote.admite_consumos %}
+    {% if puede_agregar_insumo %}
         <h3>Agregar insumo</h3>
         <form method="post" class="formulario">
             {% csrf_token %}
@@ -94,6 +92,10 @@
                 <button type="submit" class="boton-ingresar">Agregar</button>
             </div>
         </form>
+    {% elif lote.etapa_proceso %}
+        <p><em>El lote ya inició las etapas y no admite modificar sus insumos.</em></p>
+    {% elif tiene_consumos %}
+        <p><em>La materia prima ya fue seleccionada para este lote.</em></p>
     {% else %}
         <p><em>Este lote no admite más insumos.</em></p>
     {% endif %}
