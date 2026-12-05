@@ -530,33 +530,32 @@ body {
     flex-wrap: wrap;
     gap: 8px;
     margin: 0 0 22px;
-    padding: 6px;
-    width: fit-content;
-    max-width: 100%;
-    background-color: #ffffff;
-    border: 1px solid #eedfd4;
-    border-radius: 999px;
-    box-shadow: 0 6px 18px rgba(74, 42, 20, 0.06);
 }
 
 .nav-calidad a {
-    display: inline-block;
-    padding: 9px 16px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 20px;
+    border: 1px solid transparent;
     border-radius: 999px;
-    color: #8a4b1f;
-    font-size: 0.9rem;
+    background: linear-gradient(90deg, #ff7a00, #b3491c);
+    color: #ffffff;
+    font-size: 0.95rem;
     font-weight: 600;
     text-decoration: none;
     transition: all 0.15s ease;
 }
 
 .nav-calidad a:hover {
-    background-color: #fff1e4;
-    color: #cf5408;
+    background: linear-gradient(90deg, #e66f00, #933a17);
+    border-color: transparent;
+    color: #ffffff;
 }
 
 .nav-calidad a.activo {
-    background: linear-gradient(180deg, #d85f10 0%, #bd4a05 100%);
+    background: linear-gradient(90deg, #ff7a00, #b3491c);
+    border-color: transparent;
     color: #ffffff;
     box-shadow: 0 4px 10px rgba(207, 84, 8, 0.25);
 }
@@ -564,7 +563,6 @@ body {
 @media (max-width: 600px) {
     .nav-calidad {
         width: 100%;
-        border-radius: 14px;
     }
 
     .nav-calidad a {
@@ -579,10 +577,10 @@ body {
     gap: 6px;
     margin-bottom: 14px;
     padding: 8px 14px;
-    border: 1px solid #eedfd4;
+    border: 1px solid #d1d5db;
     border-radius: 999px;
-    background-color: #ffffff;
-    color: #8a4b1f;
+    background-color: #f3f4f6;
+    color: #4b5563;
     font-size: 0.85rem;
     font-weight: 600;
     text-decoration: none;
@@ -591,11 +589,33 @@ body {
 }
 
 .enlace-volver:hover {
-    background-color: #cf5408;
-    border-color: #cf5408;
+    background-color: #6b7280;
+    border-color: #6b7280;
     color: #ffffff;
-    box-shadow: 0 6px 14px rgba(207, 84, 8, 0.22);
+    box-shadow: 0 6px 14px rgba(107, 114, 128, 0.22);
     transform: translateY(-1px);
+}
+
+.boton-volver {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 20px;
+    border: 1px solid #d1d5db;
+    border-radius: 999px;
+    background-color: #f3f4f6;
+    color: #4b5563;
+    font-size: 0.95rem;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.boton-volver:hover {
+    background-color: #6b7280;
+    border-color: #6b7280;
+    color: #ffffff;
 }
 .panel-subtitulo {
     color: #7a726c;

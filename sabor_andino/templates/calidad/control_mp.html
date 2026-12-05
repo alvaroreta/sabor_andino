@@ -4,9 +4,9 @@
 
 {% block content %}
 <div>
-    {% include 'calidad/_nav.html' %}
-
     <h1>Análisis de Ingreso de Materia Prima</h1>
+
+    {% include 'calidad/_nav.html' %}
 
     <form method="post" class="formulario">
         {% csrf_token %}
