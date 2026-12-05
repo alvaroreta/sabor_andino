@@ -42,7 +42,7 @@ def editar_precio(request, id_producto):
                         id_usuario=request.user,
                     )
             messages.success(request, 'Precio actualizado correctamente.')
-            return redirect('catalogo:editar_precio', id_producto=producto.id_producto)
+            return redirect('catalogo:lista')
     else:
         form = PrecioProductoForm(instance=producto)
 
