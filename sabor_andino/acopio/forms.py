@@ -1,3 +1,5 @@
+import re
+
 from django import forms
 
 from .models import ComprobanteAcopio, DetalleAcopio, MateriaPrima, Proveedor
@@ -9,10 +11,23 @@ class ProveedorForm(forms.ModelForm):
         fields = ['nombre', 'telefono', 'direccion', 'rubro']
         widgets = {
             'nombre': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Nombre / Razón Social'}),
-            'telefono': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Teléfono'}),
+            'telefono': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Teléfono',
+                'inputmode': 'numeric',
+                'pattern': '[0-9]+',
+                'title': 'Solo se permiten números',
+                'oninput': "this.value = this.value.replace(/[^0-9]/g, '')",
+            }),
             'direccion': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Dirección'}),
             'rubro': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Rubro'}),
         }
+
+    def clean_telefono(self):
+        telefono = self.cleaned_data.get('telefono')
+        if telefono and not re.fullmatch(r'[0-9]+', telefono):
+            raise forms.ValidationError('El teléfono solo puede contener números.')
+        return telefono
 
 
 class MateriaPrimaForm(forms.ModelForm):
